@@ -1,125 +1,99 @@
-# Toolbox IT - Zestaw Automatyzacji Stacji Roboczych
+# Toolbox IT
 
-Zestaw narzędzi administracyjnych i skryptów automatyzacji dla systemów Windows, łączący funkcje wiersza poleceń (CLI) z interaktywnym panelem graficznym (WPF/XAML).
+Modułowy zestaw narzędzi administracyjnych i automatyzacji dla systemu Windows, łączący panel graficzny WPF/XAML z niezależnymi skryptami wiersza poleceń (CLI).
 
-## Składniki projektu
+## Szybkie uruchomienie zdalne (Standalone)
 
-1. **Toolbox.ps1** - Główny panel graficzny WPF/XAML integrujący moduły systemowe:
-   - Zarządzanie aplikacjami WinGet (profile instalacji, audyt stanu, masowa aktualizacja).
-   - Pobieranie multimediów z YouTube (yt-dlp, formaty wideo, MP3 128-320 kbps, napisy i ścieżki językowe).
-   - Konwerter wideo do MKV (akceleracja GPU: NVENC, QuickSync, AMF, programowy fallback CPU, zachowanie napisów).
-   - Generator animacji GIF (przycinanie czasowe, paleta 256 kolorów bez bandingu, rejestracja pełnego pulpitu lub wybranego obszaru, obsługa sesji RDP i konsoli fizycznej).
-   - Interaktywny selektor wycinka ekranu (półprzezroczysty celownik z podglądem wymiarów w czasie rzeczywistym).
-   - Pływający pasek zatrzymywania z licznikiem czasu nagrywania oraz globalne skróty klawiszowe F9 i Ctrl+Shift+S.
-   - Sanityzacja i Diagnostyka Dysków (blokada dysku C:, diagnostyka SMART, obsługa dysków RAW i bez liter, usuwanie wszystkich partycji, inicjalizacja GPT, pełne szyfrowanie BitLocker i Crypto-Shredding).
-   - Zintegrowany dziennik zdarzeń i postępu w czasie rzeczywistym.
+Uruchomienie bezpośrednio z GitHub w PowerShell bez pobierania repozytorium:
 
-2. **ToolboxEngine.psm1 / ToolboxEngine.psd1** - Moduł silnika logiki biznesowej:
-   - Klasa C# ToolboxEngine.ScreenRecorder umożliwiająca bezpośredni zrzut klatek pulpitu lub wybranego wycinka do silnika FFmpeg z poprawną obsługą sesji RDP (brak błędu gdigrab error 5) i kursora myszy.
-   - Centralne funkcje weryfikacji i instalacji zależności (Ensure-FFmpeg, Ensure-YtDlp).
-   - Bezpieczne transkodowanie MKV i generowanie GIF z walidacją integralności plików wyjściowych przed usunięciem pliku źródłowego.
-   - Weryfikacja kontekstu uprawnień administracyjnych (Test-IsAdmin).
-   - Funkcje inwentaryzacji dysków (Get-StorageDriveInventory), diagnostyki SMART (Get-DiskHealthReport), usuwania partycji (Clear-StorageDisk), montowania/inicjalizacji (Mount-OrInitializeDisk) oraz niszczenia kryptograficznego (Start-BitLockerCryptoShred).
+```powershell
+irm "https://raw.githubusercontent.com/KamilJanczyk/Toolbox/main/Toolbox-Standalone.ps1" | iex
+```
 
-3. **Convert-ToMKV.ps1** - Konsolowy konwerter multimediów do formatu MKV z obsługą akceleracji GPU i zachowaniem wszystkich strumieni (wideo, audio, napisy).
+## Architektura projektu
 
-4. **Convert-ToGIF.ps1** - Konsolowy generator animacji GIF z plików wideo oraz bezpośredniej rejestracji ekranu (pełny pulpit lub wycinek o zadanych współrzędnych).
+1. **Toolbox.ps1** — lekka powłoka główna okna WPF/XAML (nagłówek z wersją, wspólny dziennik zdarzeń `Write-Log`, obsługa uprawnień Administratora, ładowanie modułu silnika oraz izolowane ładowanie zakładek z katalogu `Tabs\`).
+2. **Tabs\** — niezależne moduły poszczególnych zakładek GUI (każdy zawiera własny XAML oraz logikę zdarzeń):
+   - `Tabs\Tab-WinGet.ps1` — instalacja aplikacji przez WinGet, profile, audyt stanu i masowa aktualizacja.
+   - `Tabs\Tab-YouTube.ps1` — pobieranie wideo/MP3 (`yt-dlp`), biblioteka i synchronizacja playlist, zapamiętywanie ścieżki i ustawień (`%USERPROFILE%\.toolbox\yt_settings.json`), uwierzytelnianie cookies (przeglądarka lub wklejanie JSON/Netscape do `%USERPROFILE%\.ytdlp\cookies.txt`), obsługa Deno/Node JS runtime.
+   - `Tabs\Tab-MKV.ps1` — konwerter wideo do MKV (akceleracja GPU NVENC/QSV/AMF oraz CPU, obsługa Drag & Drop).
+   - `Tabs\Tab-GIF.ps1` — generator animacji GIF z plików wideo oraz nagrywanie ekranu/wycinka z pływającym paskiem i skrótami `F9` / `Ctrl+Shift+S`.
+   - `Tabs\Tab-Sanitize.ps1` — diagnostyka SMART, zarządzanie partycjami, inicjalizacja GPT, formatowanie oraz Crypto-Shredding BitLocker (z ochroną dysku systemowego).
+3. **Build-Standalone.ps1** i **Toolbox-Standalone.ps1** — skrypt kompilujący `ToolboxEngine.psm1`, wszystkie pliki z `Tabs\`, `Toolbox.ps1` oraz ikony w jeden plik uruchomieniowy (automatyzowany również przez `.github\workflows\build-standalone.yml`).
+4. **ToolboxEngine.psm1 / ToolboxEngine.psd1** — wspólny silnik logiki (m.in. `Ensure-FFmpeg`, `Ensure-YtDlp`, `ToolboxEngine.ScreenRecorder`, funkcje dyskowe i konwersji).
+5. **Skrypty CLI** — samodzielne narzędzia konsolowe: `InstalacjaApek.ps1`, `Download-YouTube.ps1`, `Convert-ToMKV.ps1`, `Convert-ToGIF.ps1`, `Sanitize-Disk.ps1` oraz `Create-Shortcut.ps1` (tworzy skrót na Pulpicie z ikoną `toolbox.ico`).
 
-5. **Download-YouTube.ps1** - Konsolowy skrypt pobierania wideo i audio przy użyciu yt-dlp z zabezpieczeniem przed wstrzykiwaniem flag CLI.
+## Wymagania
 
-6. **InstalacjaApek.ps1** - Skrypt cichej instalacji podstawowych pakietów oprogramowania za pośrednictwem menedżera WinGet z prawidłową weryfikacją kodów wyjścia procesów.
+- Windows 10 / Windows 11 / Windows Server 2019+
+- Windows PowerShell 5.1 lub PowerShell 7+
+- Zależności instalowane automatycznie przy pierwszym użyciu: `FFmpeg`, `yt-dlp` (oraz opcjonalnie `deno`/`node` dla pełnej ekstrakcji YouTube).
 
-7. **Sanitize-Disk.ps1** - Konsolowy skrypt bezpiecznej sanityzacji i audytu nośników danych (SMART, BitLocker Full Disk Encryption, NIST SP 800-88 Crypto-Shredding).
+## Przykłady użycia lokalnego i CLI
 
-8. **Create-Shortcut.ps1** - Generator skrótu na Pulpicie z przypisaną wielorozdzielczą ikoną `toolbox.ico`.
+Uruchomienie panelu graficznego z lokalnego repozytorium:
 
-## Wymagania systemowe
+```powershell
+.\Toolbox.ps1
+```
 
-- System operacyjny: Windows 10 / Windows 11 / Windows Server 2019+
-- Środowisko: Windows PowerShell 5.1 lub PowerShell 7+
-- Zależności zewnętrzne (instalowane automatycznie w razie braku):
-  - FFmpeg (pakiet Gyan.FFmpeg instalowany przez WinGet)
-  - yt-dlp (pakiet WinGet lub oficjalne wydanie GitHub Releases)
+Przebudowanie wersji jednopikowej po edycji modułów w `Tabs\`:
 
-## Przykłady użycia CLI
+```powershell
+.\Build-Standalone.ps1
+```
 
-Konwersja pojedynczego pliku wideo do formatu MKV z automatycznym wykrywaniem GPU:
+Konwersja pojedynczego pliku wideo do MKV z automatycznym wyborem GPU:
+
 ```powershell
 .\Convert-ToMKV.ps1 -Path "C:\Wideo\film.mp4" -Encoder Auto -Codec H.264
 ```
 
-Wsadowa rekursywna konwersja folderu z usunięciem plików źródłowych po sukcesie:
+Wsadowa konwersja folderu do MKV z usunięciem oryginałów po weryfikacji:
+
 ```powershell
 .\Convert-ToMKV.ps1 -Path "C:\Wideo\" -Recurse -DeleteOriginal
 ```
 
-Generowanie animacji GIF z wycinka czasowego pliku wideo:
+Generowanie GIF z wycinka filmu:
+
 ```powershell
 .\Convert-ToGIF.ps1 -Path "C:\Wideo\klip.mp4" -StartTime "00:00:10" -Duration 4 -Fps 15 -Width 640
 ```
 
-Rejestracja pełnego pulpitu do formatu GIF:
-```powershell
-.\Convert-ToGIF.ps1 -RecordScreen -Duration 5 -Delay 3 -Width 640
-```
+Nagranie wybranego wycinka ekranu do GIF:
 
-Rejestracja wybranego wycinka ekranu przy użyciu geometrii X11 (szerokość x wysokość + X + Y):
-```powershell
-.\Convert-ToGIF.ps1 -RecordScreen -Region "800x600+100+100" -Duration 5 -Delay 2
-```
-
-Rejestracja wycinka ekranu z parametrami szczegółowymi:
 ```powershell
 .\Convert-ToGIF.ps1 -RecordScreen -CropX 100 -CropY 100 -CropWidth 800 -CropHeight 600 -Duration 5
 ```
 
-Pobieranie materiału wideo w rozdzielczości 1080p:
+Pobieranie wideo z YouTube w 1080p (opcjonalnie z cookies z pliku lub przeglądarki):
+
 ```powershell
 .\Download-YouTube.ps1 -Url "https://www.youtube.com/watch?v=XXXXXXXX" -Format 1080p
 ```
 
-Ekstrakcja ścieżki dźwiękowej do formatu MP3:
+Ekstrakcja ścieżki audio MP3 z YouTube:
+
 ```powershell
 .\Download-YouTube.ps1 -Url "https://www.youtube.com/watch?v=XXXXXXXX" -AudioOnly
 ```
 
-Cicha instalacja zestawu aplikacji administratorskich WinGet:
+Cicha instalacja pakietów WinGet z listy administratora:
+
 ```powershell
 .\InstalacjaApek.ps1
 ```
 
-Wyświetlenie listy dostępnych dysków niesystemowych (w tym RAW i bez liter):
+Lista dysków niesystemowych oraz diagnostyka SMART:
+
 ```powershell
 .\Sanitize-Disk.ps1 -List
-```
-
-Diagnostyka i odczyt parametrów SMART wybranego dysku lub woluminu:
-```powershell
-.\Sanitize-Disk.ps1 -DriveLetter E -CheckOnly
 .\Sanitize-Disk.ps1 -DiskNumber 1 -CheckOnly
 ```
 
-Usunięcie wszystkich partycji z dysku fizycznego (stan czysty/RAW):
-```powershell
-.\Sanitize-Disk.ps1 -DiskNumber 1 -ClearPartitionsOnly
-```
+Pełna sanityzacja dysku (BitLocker Crypto-Shredding + formatowanie):
 
-Przygotowanie dysku surowego/RAW (inicjalizacja GPT, partycja i litera):
-```powershell
-.\Sanitize-Disk.ps1 -DiskNumber 1 -InitAndMount -FileSystem NTFS -Label "DyskDane"
-```
-
-Pełna procedura Crypto-Shredding (BitLocker Full Disk + formatowanie):
-```powershell
-.\Sanitize-Disk.ps1 -DriveLetter E
-```
-
-Usunięcie partycji przed Crypto-Shreddingiem z formatowaniem exFAT i flagą Force:
 ```powershell
 .\Sanitize-Disk.ps1 -DiskNumber 1 -ClearPartitionsFirst -FileSystem exFAT -Label "DyskUSB" -Force
-```
-
-Utworzenie skrótu do panelu Toolbox IT na Pulpicie z dedykowaną ikoną:
-```powershell
-.\Create-Shortcut.ps1
 ```
