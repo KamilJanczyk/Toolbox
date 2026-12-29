@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Kompiluje modulowe zrodla Toolbox IT (ToolboxEngine + Tabs\Tab-*.ps1 + Toolbox.ps1)
     w jeden samowystarczalny plik Toolbox-Standalone.ps1 gotowy do uruchomienia przez irm ... | iex.
@@ -26,11 +26,8 @@ $engineCode = Get-Content -Path $enginePath -Raw -Encoding UTF8
 # Usuniecie Export-ModuleMember z konca, bo New-Module z pustym Export-ModuleMember * eksportuje wszystko lub uzyjemy Export-ModuleMember w New-Module
 $sb = [System.Text.StringBuilder]::new()
 
-[void]$sb.AppendLine("<#")
-[void]$sb.AppendLine(".SYNOPSIS")
-[void]$sb.AppendLine("    Toolbox IT - Wersja Standalone (skompilowana automatycznie przez Build-Standalone.ps1).")
-[void]$sb.AppendLine("    Uruchamianie zdalne: irm 'https://raw.githubusercontent.com/KamilJanczyk/Toolbox/main/Toolbox-Standalone.ps1' | iex")
-[void]$sb.AppendLine("#>")
+[void]$sb.AppendLine("# Toolbox IT - Wersja Standalone (skompilowana automatycznie przez Build-Standalone.ps1)")
+[void]$sb.AppendLine("# Uruchamianie zdalne: irm 'https://raw.githubusercontent.com/KamilJanczyk/Toolbox/main/Toolbox-Standalone.ps1' | iex")
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine('$script:ToolboxWorkDir = if ($PSScriptRoot) { $PSScriptRoot } else { Join-Path $env:TEMP "Toolbox" }')
 [void]$sb.AppendLine('if (-not (Test-Path $script:ToolboxWorkDir)) { New-Item -ItemType Directory -Path $script:ToolboxWorkDir -Force | Out-Null }')
@@ -148,5 +145,14 @@ $hostBody = $hostBody.Replace('$appVersion = "1.4.1"', '$appVersion = $script:To
 
 [void]$sb.AppendLine($hostBody)
 
-[System.IO.File]::WriteAllText($OutputPath, $sb.ToString(), (New-Object System.Text.UTF8Encoding($true)))
-Write-Host "[OK] Wygenerowano $OutputPath ($($sb.Length) znakow)" -ForegroundColor Green
+$outText = $sb.ToString()
+$asciiPairs = @(
+    @([char]0x0105, 'a'), @([char]0x0107, 'c'), @([char]0x0119, 'e'), @([char]0x0142, 'l'), @([char]0x0144, 'n'), @([char]0x00F3, 'o'), @([char]0x015B, 's'), @([char]0x017A, 'z'), @([char]0x017C, 'z'),
+    @([char]0x0104, 'A'), @([char]0x0106, 'C'), @([char]0x0118, 'E'), @([char]0x0141, 'L'), @([char]0x0143, 'N'), @([char]0x00D3, 'O'), @([char]0x015A, 'S'), @([char]0x0179, 'Z'), @([char]0x017B, 'Z'),
+    @([char]0x2013, '-'), @([char]0x2014, '-'), @([char]0x2019, "'"), @([char]0x2018, "'"), @([char]0x201D, '"'), @([char]0x201E, '"')
+)
+foreach ($pair in $asciiPairs) {
+    $outText = $outText.Replace([string]$pair[0], [string]$pair[1])
+}
+[System.IO.File]::WriteAllText($OutputPath, $outText, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "[OK] Wygenerowano $OutputPath ($($outText.Length) znakow)" -ForegroundColor Green

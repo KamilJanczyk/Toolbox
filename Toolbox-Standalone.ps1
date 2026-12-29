@@ -1,8 +1,5 @@
-﻿<#
-.SYNOPSIS
-    Toolbox IT - Wersja Standalone (skompilowana automatycznie przez Build-Standalone.ps1).
-    Uruchamianie zdalne: irm 'https://raw.githubusercontent.com/KamilJanczyk/Toolbox/main/Toolbox-Standalone.ps1' | iex
-#>
+# Toolbox IT - Wersja Standalone (skompilowana automatycznie przez Build-Standalone.ps1)
+# Uruchamianie zdalne: irm 'https://raw.githubusercontent.com/KamilJanczyk/Toolbox/main/Toolbox-Standalone.ps1' | iex
 
 $script:ToolboxWorkDir = if ($PSScriptRoot) { $PSScriptRoot } else { Join-Path $env:TEMP "Toolbox" }
 if (-not (Test-Path $script:ToolboxWorkDir)) { New-Item -ItemType Directory -Path $script:ToolboxWorkDir -Force | Out-Null }
@@ -377,7 +374,7 @@ function Ensure-YtDlp {
         return $bestPath
     }
 
-    & $log "Narzędzie yt-dlp nie znalezione. Proba instalacji przez WinGet..." "INFO"
+    & $log "Narzedzie yt-dlp nie znalezione. Proba instalacji przez WinGet..." "INFO"
     if (Get-Command "winget" -ErrorAction SilentlyContinue) {
         Start-Process -FilePath "winget.exe" -ArgumentList "install --id yt-dlp.yt-dlp --silent --accept-package-agreements --accept-source-agreements" -Wait -NoNewWindow | Out-Null
         if (Get-Command "yt-dlp" -ErrorAction SilentlyContinue) {
@@ -946,9 +943,9 @@ function Update-WinGetApps {
         $line = $p.StandardOutput.ReadLine()
         if ($line -and -not [string]::IsNullOrWhiteSpace($line)) {
             $cleanLine = $line.Trim()
-            if ($cleanLine -match 'Pomyślnie zaktualizowano|Successfully installed|Successfully updated|zaktualizowany') {
+            if ($cleanLine -match 'Pomyslnie zaktualizowano|Successfully installed|Successfully updated|zaktualizowany') {
                 & $log $cleanLine "OK"
-            } elseif ($cleanLine -match 'Błąd|Error|failed|Failed|Niepowodzenie') {
+            } elseif ($cleanLine -match 'Blad|Error|failed|Failed|Niepowodzenie') {
                 & $log $cleanLine "WARN"
             } elseif ($cleanLine -match 'Pobieranie|Downloading|Instalowanie|Installing|Weryfikowanie|Found|Znaleziono') {
                 & $log $cleanLine "INFO"
@@ -2086,7 +2083,7 @@ function Start-BitLockerCryptoShred {
             } catch {}
         }
 
-        & $log "Trwa szyfrowanie sektorow nośnika. Monitorowanie postepu w czasie rzeczywistym..." "INFO"
+        & $log "Trwa szyfrowanie sektorow nosnika. Monitorowanie postepu w czasie rzeczywistym..." "INFO"
         $done = $false
         $lastLogPct = -1
         $lastKnownPct = 0.0
@@ -2284,7 +2281,7 @@ function Start-BitLockerCryptoShred {
                         Start-Process -FilePath "manage-bde.exe" -ArgumentList @("-resume", $mountPoint) -Wait -NoNewWindow | Out-Null
                     }
                 } else {
-                    & $log "Szyfrowanie pozostaje wstrzymane (EncryptionSuspended) po probach wznowienia — mozliwy blad zapisu I/O lub uszkodzone sektory na nosniku." "ERROR"
+                    & $log "Szyfrowanie pozostaje wstrzymane (EncryptionSuspended) po probach wznowienia - mozliwy blad zapisu I/O lub uszkodzone sektory na nosniku." "ERROR"
                     break
                 }
             } elseif ($pollState.VolumeStatus -eq 'DecryptionInProgress' -or $pollState.VolumeStatus -eq 'FullyDecrypted') {
@@ -2503,7 +2500,7 @@ function Test-DiskSurfaceRead {
     if (-not $cancelled) {
         if ($errorBlocks -eq 0 -and $slowBlocks -eq 0) {
             & $prog 100 "Skan zakonczony: brak bledow odczytu."
-            & $log "Skan powierzchni Dysku $DiskNumber zakonczony pomyslnie — brak uszkodzonych blokow." "OK"
+            & $log "Skan powierzchni Dysku $DiskNumber zakonczony pomyslnie - brak uszkodzonych blokow." "OK"
         } else {
             & $prog 100 "Skan zakonczony: bledy=$errorBlocks, wolne=$slowBlocks"
             & $log "Wykryto lacznie: $errorBlocks uszkodzonych blokow (64 KB) oraz $slowBlocks spowolnionych blokow." "WARN"
@@ -2997,7 +2994,7 @@ function Get-TabWinGetXaml {
                                         <ColumnDefinition Width="90"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBox Grid.Column="0" Name="txtSteamPath" Height="26" VerticalContentAlignment="Center" Background="#FFFFFF" BorderBrush="#94A3B8" Padding="4,0" Text="D:\Steam"/>
-                                    <Button Grid.Column="2" Name="btnBrowseSteamFolder" Content="Przeglądaj..." Height="26" Style="{StaticResource SecondaryButton}"/>
+                                    <Button Grid.Column="2" Name="btnBrowseSteamFolder" Content="Przegladaj..." Height="26" Style="{StaticResource SecondaryButton}"/>
                                 </Grid>
                             </Grid>
                         </Border>
@@ -4231,7 +4228,7 @@ function Get-TabMKVXaml {
 
                                     <TextBlock Text="Kodek docelowy wideo:" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                     <ComboBox Name="cmbMkvCodec" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
-                                        <ComboBoxItem Content="H.264 / AVC (Płynny CFR, maksymalna kompatybilnosc i jakosc - CRF 18)"/>
+                                        <ComboBoxItem Content="H.264 / AVC (Plynny CFR, maksymalna kompatybilnosc i jakosc - CRF 18)"/>
                                         <ComboBoxItem Content="Bezstratna kopia (copy - 100% jakosci zrodla / remux)"/>
                                         <ComboBoxItem Content="H.265 / HEVC (Wysoka kompresja -50% miejsca)"/>
                                     </ComboBox>
@@ -5280,7 +5277,7 @@ function Get-TabSanitizeXaml {
                             </Grid.ColumnDefinitions>
 
                             <!-- Lewa kolumna: Diagnostyka i stan SMART -->
-                            <GroupBox Grid.Column="0" Header="Diagnostyka nośnika i parametry SMART">
+                            <GroupBox Grid.Column="0" Header="Diagnostyka nosnika i parametry SMART">
                                 <StackPanel Margin="6">
                                     <Grid Margin="0,0,0,4">
                                         <Grid.ColumnDefinitions>
