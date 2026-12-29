@@ -417,7 +417,10 @@ function Ensure-Nmap {
 
     & $log "Narzedzie Nmap nie znalezione. Proba instalacji przez WinGet (Insecure.Nmap)..." "INFO"
     if (Get-Command "winget" -ErrorAction SilentlyContinue) {
-        Start-Process -FilePath "winget.exe" -ArgumentList "install --id Insecure.Nmap --silent --accept-package-agreements --accept-source-agreements" -Wait -NoNewWindow | Out-Null
+        $wgProc = Start-Process -FilePath "winget.exe" -ArgumentList "install --id Insecure.Nmap --silent --accept-package-agreements --accept-source-agreements" -Wait -NoNewWindow -PassThru
+        if ($wgProc -and $wgProc.ExitCode -ne 0) {
+            & $log "WinGet zakonczyl instalacje Nmap z kodem bledu: $($wgProc.ExitCode)" "WARN"
+        }
         $cmdAfter = Get-Command "nmap" -ErrorAction SilentlyContinue
         if ($cmdAfter -and $cmdAfter.Source) {
             & $log "Nmap zainstalowany pomyslnie przez WinGet." "OK"

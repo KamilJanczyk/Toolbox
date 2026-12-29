@@ -113,7 +113,7 @@ function Get-TabGIFXaml {
                                 <GroupBox Grid.Column="0" Header="Sterowanie czasem nagrywania">
                                     <StackPanel Margin="4">
                                         <TextBlock Text="Opoznienie startu (Odliczanie na przelaczenie okna):" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                        <ComboBox Name="cmbGifRecordDelay" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                        <ComboBox Name="cmbGifRecordDelay" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                             <ComboBoxItem Content="3 sekundy (Zalecane na przygotowanie okna)"/>
                                             <ComboBoxItem Content="5 sekund"/>
                                             <ComboBoxItem Content="1 sekunda"/>
@@ -121,7 +121,7 @@ function Get-TabGIFXaml {
                                         </ComboBox>
 
                                         <TextBlock Text="Czas trwania nagrania pulpitu:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                        <ComboBox Name="cmbGifRecordDuration" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                        <ComboBox Name="cmbGifRecordDuration" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                             <ComboBoxItem Content="3 sekundy (Krotki klip)"/>
                                             <ComboBoxItem Content="5 sekund (Standard)"/>
                                             <ComboBoxItem Content="8 sekund"/>
@@ -165,7 +165,7 @@ function Get-TabGIFXaml {
                             <GroupBox Grid.Column="0" Header="Plynnosc animacji (FPS)">
                                 <StackPanel Margin="4">
                                     <TextBlock Text="Liczba klatek na sekunde:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbGifFps" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Name="cmbGifFps" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="10 FPS (Bardzo maly rozmiar pliku)"/>
                                         <ComboBoxItem Content="15 FPS (Zalecany standard - zbalansowany)"/>
                                         <ComboBoxItem Content="24 FPS (Plynny ruch kinowy)"/>
@@ -177,7 +177,7 @@ function Get-TabGIFXaml {
                             <GroupBox Grid.Column="2" Header="Rozdzielczosc i skalowanie">
                                 <StackPanel Margin="4">
                                     <TextBlock Text="Szerokosc obrazu (proporcje zachowane):" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbGifWidth" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Name="cmbGifWidth" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="480 px (Kompaktowy - komunikatory / web)"/>
                                         <ComboBoxItem Content="640 px (Optymalna jakosc standardowa)"/>
                                         <ComboBoxItem Content="720 px (Wysoka jakosc HD)"/>
@@ -225,8 +225,8 @@ function Initialize-TabGIF {
             <Border Background="#EF4444" CornerRadius="4" Padding="6,2" Margin="0,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Left">
                 <TextBlock Text="REC" FontWeight="Bold" FontSize="11" Foreground="#FFFFFF"/>
             </Border>
-            <TextBlock Name="txtOverlayTimer" Text="00:00" Foreground="#38BDF8" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0" DockPanel.Dock="Left"/>
-            <Button Name="btnOverlayStop" Content="Zatrzymaj (F9)" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" Height="32" Padding="12,0" BorderThickness="0" Cursor="Hand" DockPanel.Dock="Right"/>
+            <TextBlock Name="txtOverlayTimer" Text="00:00" Foreground="#38BDF8" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0" DockPanel.Dock="Left"/>
+            <Button Name="btnOverlayStop" Content="Zatrzymaj (F9)" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11" Height="32" Padding="12,0" BorderThickness="0" Cursor="Hand" DockPanel.Dock="Right"/>
             <TextBlock Name="txtOverlayTitle" Text="Nagrywanie pulpitu..." Foreground="#E2E8F0" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         </DockPanel>
     </Border>
@@ -461,7 +461,7 @@ function Invoke-ScreenRegionSelector {
             </Border>
         </Canvas>
         <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" Background="#0F172A" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="14,6">
-            <TextBlock Text="Zaznacz lewym przyciskiem myszy obszar ekranu do nagrania  |  Klawisz ESC aby anulowac" Foreground="#F8FAFC" FontWeight="Bold" FontSize="12"/>
+            <TextBlock Text="Zaznacz lewym przyciskiem myszy obszar ekranu do nagrania  |  Klawisz ESC aby anulowac" Foreground="#F8FAFC" FontWeight="Bold" FontSize="11"/>
         </Border>
     </Grid>
 </Window>

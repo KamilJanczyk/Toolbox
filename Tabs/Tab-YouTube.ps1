@@ -24,7 +24,7 @@ function Get-TabYouTubeXaml {
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="90"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox Grid.Column="0" Name="cmbSavedPlaylists" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8"/>
+                                <ComboBox Grid.Column="0" Name="cmbSavedPlaylists" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8"/>
                                 <Button Grid.Column="2" Name="btnSaveCurrentPlaylist" Content="Zapisz biezaca" Style="{StaticResource SecondaryButton}"/>
                                 <Button Grid.Column="4" Name="btnDeleteSavedPlaylist" Content="Usun" Style="{StaticResource SecondaryButton}"/>
                             </Grid>
@@ -52,7 +52,7 @@ function Get-TabYouTubeXaml {
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Jakosc / Format wideo:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                <ComboBox Name="cmbYtFormat" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                <ComboBox Name="cmbYtFormat" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                     <ComboBoxItem Content="Najwyzsza dostepna jakosc (best)"/>
                                     <ComboBoxItem Content="1080p (Full HD)"/>
                                     <ComboBoxItem Content="720p (HD)"/>
@@ -61,7 +61,7 @@ function Get-TabYouTubeXaml {
                                 </ComboBox>
 
                                 <TextBlock Text="Bitrate dla plikow audio MP3:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                <ComboBox Name="cmbYtMp3Bitrate" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                <ComboBox Name="cmbYtMp3Bitrate" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                     <ComboBoxItem Content="320 kbps (Najwyzsza jakosc)"/>
                                     <ComboBoxItem Content="256 kbps (Bardzo dobra jakosc)"/>
                                     <ComboBoxItem Content="192 kbps (Standardowa jakosc MP3)"/>
@@ -75,7 +75,7 @@ function Get-TabYouTubeXaml {
                                         <ColumnDefinition Width="8"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <ComboBox Grid.Column="0" Name="cmbYtCookies" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Grid.Column="0" Name="cmbYtCookies" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="Brak (tryb anonimowy)"/>
                                         <ComboBoxItem Content="Edge (--cookies-from-browser edge)"/>
                                         <ComboBoxItem Content="Chrome (--cookies-from-browser chrome)"/>
@@ -89,7 +89,7 @@ function Get-TabYouTubeXaml {
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Preferowany jezyk sciezki dzwiekowej:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                <ComboBox Name="cmbYtAudioLang" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                <ComboBox Name="cmbYtAudioLang" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                     <ComboBoxItem Content="Multi-Audio: Polski lektor + Oryginal (obie sciezki w MKV)"/>
                                     <ComboBoxItem Content="Polski (jesli dostepny dubbing / dzwiek PL)"/>
                                     <ComboBoxItem Content="Domyslny / Oryginalny (Original Audio)"/>
@@ -123,8 +123,8 @@ function Get-TabYouTubeXaml {
                         <!-- Pasek postepu pobierania -->
                         <StackPanel Grid.Row="4" Margin="0,0,0,6">
                             <DockPanel Margin="0,0,0,3">
-                                <TextBlock Text="Postep zadania yt-dlp:" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Left"/>
-                                <TextBlock Name="lblYtProgress" Text="Gotowy do pracy" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <TextBlock Text="Postep zadania yt-dlp:" FontSize="11" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                                <TextBlock Name="lblYtProgress" Text="Gotowy do pracy" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
                             </DockPanel>
                             <ProgressBar Name="pbYtProgress" Height="14" Minimum="0" Maximum="100" Value="0" Background="#E2E8F0" Foreground="#2563EB" BorderThickness="0"/>
                         </StackPanel>
@@ -185,24 +185,45 @@ function Save-YtSettings {
 }
 
 function Load-YtSettings {
+    $hasSettingsFile = $false
     try {
-        if (-not (Test-Path $script:ytSettingsPath)) { return }
-        $raw = Get-Content $script:ytSettingsPath -Raw -Encoding UTF8
-        if ([string]::IsNullOrWhiteSpace($raw)) { return }
-        $cfg = $raw | ConvertFrom-Json
-        if ($cfg.OutputDir -and -not [string]::IsNullOrWhiteSpace([string]$cfg.OutputDir)) {
-            $txtYtFolder.Text = [string]$cfg.OutputDir
-        }
-        if ($null -ne $cfg.CookiesIndex -and $cfg.CookiesIndex -ge 0 -and $cfg.CookiesIndex -lt $cmbYtCookies.Items.Count) {
-            $cmbYtCookies.SelectedIndex = [int]$cfg.CookiesIndex
-        }
-        if ($null -ne $cfg.FormatIndex -and $cfg.FormatIndex -ge 0 -and $cfg.FormatIndex -lt $cmbYtFormat.Items.Count) {
-            $cmbYtFormat.SelectedIndex = [int]$cfg.FormatIndex
-        }
-        if ($null -ne $cfg.AudioLangIndex -and $cfg.AudioLangIndex -ge 0 -and $cfg.AudioLangIndex -lt $cmbYtAudioLang.Items.Count) {
-            $cmbYtAudioLang.SelectedIndex = [int]$cfg.AudioLangIndex
+        if (Test-Path $script:ytSettingsPath) {
+            $raw = Get-Content $script:ytSettingsPath -Raw -Encoding UTF8
+            if (-not [string]::IsNullOrWhiteSpace($raw)) {
+                $cfg = $raw | ConvertFrom-Json
+                $hasSettingsFile = $true
+                if ($cfg.OutputDir -and -not [string]::IsNullOrWhiteSpace([string]$cfg.OutputDir)) {
+                    $txtYtFolder.Text = [string]$cfg.OutputDir
+                }
+                if ($null -ne $cfg.CookiesIndex -and $cfg.CookiesIndex -ge 0 -and $cfg.CookiesIndex -lt $cmbYtCookies.Items.Count) {
+                    $cmbYtCookies.SelectedIndex = [int]$cfg.CookiesIndex
+                }
+                if ($null -ne $cfg.FormatIndex -and $cfg.FormatIndex -ge 0 -and $cfg.FormatIndex -lt $cmbYtFormat.Items.Count) {
+                    $cmbYtFormat.SelectedIndex = [int]$cfg.FormatIndex
+                }
+                if ($null -ne $cfg.AudioLangIndex -and $cfg.AudioLangIndex -ge 0 -and $cfg.AudioLangIndex -lt $cmbYtAudioLang.Items.Count) {
+                    $cmbYtAudioLang.SelectedIndex = [int]$cfg.AudioLangIndex
+                }
+            }
         }
     } catch {}
+
+    if (-not $hasSettingsFile) {
+        $defaultCookieCandidates = @(
+            (Join-Path $PSScriptRoot "cookies.txt"),
+            (Join-Path $env:USERPROFILE ".ytdlp\cookies.txt")
+        )
+        $foundCookie = $defaultCookieCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($foundCookie -and $cmbYtCookies) {
+            for ($i = 0; $i -lt $cmbYtCookies.Items.Count; $i++) {
+                if ($cmbYtCookies.Items[$i].Content -match 'cookies\.txt') {
+                    $cmbYtCookies.SelectedIndex = $i
+                    Write-Log "Wykryto plik cookies ($foundCookie) - automatycznie aktywowano tryb cookies.txt." "INFO"
+                    break
+                }
+            }
+        }
+    }
 }
 
 function Get-SavedPlaylists {
@@ -841,8 +862,6 @@ function Invoke-YtDownloadTask {
     if ($cookiesChoice -match '--cookies-from-browser\s+(\w+)') {
         [void]$argsList.Add("--cookies-from-browser")
         [void]$argsList.Add($matches[1])
-        [void]$argsList.Add("--extractor-args")
-        [void]$argsList.Add("youtube:player_client=tv,web_safari,mweb")
         Write-Log "Uzycie sesji przegladarki ($($matches[1])) do uwierzytelniania YouTube." "INFO"
     } elseif ($cookiesChoice -match 'cookies\.txt') {
         $cookieCandidates = @(
@@ -854,8 +873,6 @@ function Invoke-YtDownloadTask {
         if ($cookieFile) {
             [void]$argsList.Add("--cookies")
             [void]$argsList.Add($cookieFile)
-            [void]$argsList.Add("--extractor-args")
-            [void]$argsList.Add("youtube:player_client=tv,web_safari,mweb")
             Write-Log "Uzycie pliku cookies: $cookieFile" "INFO"
         } else {
             Write-Log "Nie znaleziono pliku cookies.txt (szukano w katalogu skryptu, folderze docelowym i $env:USERPROFILE\.ytdlp)." "WARN"

@@ -37,7 +37,7 @@ function Get-TabMKVXaml {
                             <GroupBox Grid.Column="0" Header="Kodek i Akceleracja Sprzetowa (GPU)">
                                 <StackPanel Margin="4">
                                     <TextBlock Text="Akcelerator sprzetowy enkodera:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbMkvEncoder" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                    <ComboBox Name="cmbMkvEncoder" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                         <ComboBoxItem Content="Auto (Wykryj karte GPU w locie)"/>
                                         <ComboBoxItem Content="NVIDIA NVENC (nvenc - sprzetowy)"/>
                                         <ComboBoxItem Content="Intel QuickSync (qsv - sprzetowy)"/>
@@ -46,7 +46,7 @@ function Get-TabMKVXaml {
                                     </ComboBox>
 
                                     <TextBlock Text="Kodek docelowy wideo:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbMkvCodec" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Name="cmbMkvCodec" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="H.264 / AVC (Płynny CFR, maksymalna kompatybilnosc i jakosc - CRF 18)"/>
                                         <ComboBoxItem Content="Bezstratna kopia (copy - 100% jakosci zrodla / remux)"/>
                                         <ComboBoxItem Content="H.265 / HEVC (Wysoka kompresja -50% miejsca)"/>
@@ -67,8 +67,8 @@ function Get-TabMKVXaml {
                         <!-- Pasek postepu konwersji wideo (FFmpeg) -->
                         <StackPanel Grid.Row="2" Margin="0,4,0,10" VerticalAlignment="Top">
                             <DockPanel Margin="0,0,0,3">
-                                <TextBlock Text="Postep konwersji wideo (FFmpeg):" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Left"/>
-                                <TextBlock Name="lblMkvProgress" Text="Gotowy do pracy" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <TextBlock Text="Postep konwersji wideo (FFmpeg):" FontSize="11" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                                <TextBlock Name="lblMkvProgress" Text="Gotowy do pracy" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
                             </DockPanel>
                             <ProgressBar Name="pbMkvProgress" Height="14" Minimum="0" Maximum="100" Value="0" Background="#E2E8F0" Foreground="#2563EB" BorderThickness="0"/>
                         </StackPanel>

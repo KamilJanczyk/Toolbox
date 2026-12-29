@@ -71,23 +71,23 @@ $tabsXaml = $tabsXamlBuilder.ToString()
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Toolbox IT - Panel Narzedziowy" Height="950" Width="1160" MinHeight="820" MinWidth="1020"
+        Title="Toolbox IT - Panel Narzedziowy" Height="1000" Width="1500" MinHeight="760" MinWidth="1160"
         WindowStartupLocation="CenterScreen" Background="#F1F5F9" AllowDrop="True">
     <Window.Resources>
         <Style TargetType="TabItem">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#1E293B"/>
-            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Padding" Value="14,7"/>
         </Style>
 
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Background" Value="#2563EB"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="Padding" Value="18,0"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="14,0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
@@ -95,10 +95,10 @@ $tabsXaml = $tabsXamlBuilder.ToString()
         <Style x:Key="SecondaryButton" TargetType="Button">
             <Setter Property="Background" Value="#E2E8F0"/>
             <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="10,0"/>
             <Setter Property="BorderBrush" Value="#CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -109,61 +109,74 @@ $tabsXaml = $tabsXamlBuilder.ToString()
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="BorderBrush" Value="#94A3B8"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="BorderBrush" Value="#94A3B8"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Height" Value="28"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="Margin" Value="0,3,0,3"/>
         </Style>
 
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
         </Style>
 
         <Style TargetType="GroupBox">
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="BorderBrush" Value="#CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="FontSize" Value="11"/>
         </Style>
     </Window.Resources>
 
-    <Grid Margin="16">
+    <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="185"/>
+            <RowDefinition Height="160"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Margin="0,0,0,12" Background="#0F172A" Padding="14,8" CornerRadius="6">
+        <Border Grid.Row="0" Margin="0,0,0,10" Background="#0F172A" Padding="12,7" CornerRadius="6">
             <DockPanel LastChildFill="True">
-                <Image Name="imgAppIcon" Width="38" Height="38" Margin="0,0,12,0" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                <Image Name="imgAppIcon" Width="34" Height="34" Margin="0,0,10,0" VerticalAlignment="Center" DockPanel.Dock="Left"/>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Border Name="brdAdminBadge" Background="#16A34A" CornerRadius="4" Padding="8,4" Margin="0,0,8,0">
-                        <TextBlock Name="txtAdminBadge" Text="ADMINISTRATOR" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11"/>
+                    <Border Name="brdAdminBadge" Background="#16A34A" CornerRadius="4" Padding="7,3" Margin="0,0,8,0">
+                        <TextBlock Name="txtAdminBadge" Text="ADMINISTRATOR" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10"/>
                     </Border>
-                    <Button Name="btnElevateAdmin" Content="Uruchom jako Admin" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Visibility="Collapsed"/>
+                    <Button Name="btnElevateAdmin" Content="Uruchom jako Admin" Style="{StaticResource SecondaryButton}" Height="26" Padding="9,0" FontSize="10" Visibility="Collapsed"/>
                 </StackPanel>
 
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Toolbox IT" FontSize="20" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                        <TextBlock Name="txtAppVersion" Text="v1.4.1" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="8,3,0,0"/>
-                        <TextBlock Text="  |  Panel Automatyzacji i Zarzadzania Stacja Robocza" FontSize="13" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Toolbox IT" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <TextBlock Name="txtAppVersion" Text="v1.4.1" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="8,2,0,0"/>
+                        <TextBlock Text="  |  Panel Automatyzacji i Zarzadzania Stacja Robocza" FontSize="11" Foreground="#E2E8F0" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock Text="Zarzadzanie aplikacjami, wideo MKV/GIF, pobieranie YouTube oraz sanityzacja nosnikow BitLocker" FontSize="11" Foreground="#94A3B8"/>
+                    <TextBlock Text="Zarzadzanie aplikacjami, wideo MKV/GIF, pobieranie YouTube oraz sanityzacja nosnikow BitLocker" FontSize="10" Foreground="#94A3B8"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -172,7 +185,7 @@ $tabsXaml = $tabsXamlBuilder.ToString()
 $tabsXaml
         </TabControl>
 
-        <GroupBox Grid.Row="2" Header="Dziennik zdarzen i postepu" Background="#FFFFFF" Margin="0,10,0,0">
+        <GroupBox Grid.Row="2" Header="Dziennik zdarzen i postepu" Background="#FFFFFF" Margin="0,8,0,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
@@ -180,12 +193,12 @@ $tabsXaml
                 </Grid.RowDefinitions>
 
                 <TextBox Grid.Row="0" Name="txtConsole" Background="#0F172A" Foreground="#22C55E"
-                         FontFamily="Consolas" FontSize="12" IsReadOnly="True"
+                         FontFamily="Consolas" FontSize="11" IsReadOnly="True"
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                         TextWrapping="Wrap" Height="Auto" BorderThickness="0" Padding="8"/>
+                         TextWrapping="Wrap" Height="Auto" BorderThickness="0" Padding="6"/>
 
-                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                    <Button Name="btnClearLog" Content="Wyczysc dziennik" Style="{StaticResource SecondaryButton}" Height="24" Padding="12,0" FontSize="11"/>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5,0,0">
+                    <Button Name="btnClearLog" Content="Wyczysc dziennik" Style="{StaticResource SecondaryButton}" Height="22" Padding="10,0" FontSize="10"/>
                 </StackPanel>
             </Grid>
         </GroupBox>

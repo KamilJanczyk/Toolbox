@@ -1,4 +1,4 @@
-﻿function Get-TabSanitizeXaml {
+function Get-TabSanitizeXaml {
     return @'
             <TabItem Name="tabSanitize" Header="Sanityzacja Dyskow">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -37,7 +37,7 @@
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="140"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox Grid.Column="0" Name="cmbSanitizeDrives" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" VerticalContentAlignment="Center"/>
+                                <ComboBox Grid.Column="0" Name="cmbSanitizeDrives" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" VerticalContentAlignment="Center"/>
                                 <Button Grid.Column="2" Name="btnRefreshDrives" Content="Odswiez" Style="{StaticResource SecondaryButton}" Height="30"/>
                                 <Button Grid.Column="4" Name="btnCheckDiskHealth" Content="Sprawdz SMART" Style="{StaticResource SecondaryButton}" Height="30"/>
                                 <Button Grid.Column="6" Name="btnPrepareDisk" Content="Przygotuj (Litera/GPT)" Style="{StaticResource SecondaryButton}" Height="30"/>

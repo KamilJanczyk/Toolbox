@@ -430,7 +430,10 @@ function Ensure-Nmap {
 
     & $log "Narzedzie Nmap nie znalezione. Proba instalacji przez WinGet (Insecure.Nmap)..." "INFO"
     if (Get-Command "winget" -ErrorAction SilentlyContinue) {
-        Start-Process -FilePath "winget.exe" -ArgumentList "install --id Insecure.Nmap --silent --accept-package-agreements --accept-source-agreements" -Wait -NoNewWindow | Out-Null
+        $wgProc = Start-Process -FilePath "winget.exe" -ArgumentList "install --id Insecure.Nmap --silent --accept-package-agreements --accept-source-agreements" -Wait -NoNewWindow -PassThru
+        if ($wgProc -and $wgProc.ExitCode -ne 0) {
+            & $log "WinGet zakonczyl instalacje Nmap z kodem bledu: $($wgProc.ExitCode)" "WARN"
+        }
         $cmdAfter = Get-Command "nmap" -ErrorAction SilentlyContinue
         if ($cmdAfter -and $cmdAfter.Source) {
             & $log "Nmap zainstalowany pomyslnie przez WinGet." "OK"
@@ -3268,7 +3271,7 @@ function Get-TabYouTubeXaml {
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="90"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox Grid.Column="0" Name="cmbSavedPlaylists" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8"/>
+                                <ComboBox Grid.Column="0" Name="cmbSavedPlaylists" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8"/>
                                 <Button Grid.Column="2" Name="btnSaveCurrentPlaylist" Content="Zapisz biezaca" Style="{StaticResource SecondaryButton}"/>
                                 <Button Grid.Column="4" Name="btnDeleteSavedPlaylist" Content="Usun" Style="{StaticResource SecondaryButton}"/>
                             </Grid>
@@ -3296,7 +3299,7 @@ function Get-TabYouTubeXaml {
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Jakosc / Format wideo:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                <ComboBox Name="cmbYtFormat" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                <ComboBox Name="cmbYtFormat" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                     <ComboBoxItem Content="Najwyzsza dostepna jakosc (best)"/>
                                     <ComboBoxItem Content="1080p (Full HD)"/>
                                     <ComboBoxItem Content="720p (HD)"/>
@@ -3305,7 +3308,7 @@ function Get-TabYouTubeXaml {
                                 </ComboBox>
 
                                 <TextBlock Text="Bitrate dla plikow audio MP3:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                <ComboBox Name="cmbYtMp3Bitrate" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                <ComboBox Name="cmbYtMp3Bitrate" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                     <ComboBoxItem Content="320 kbps (Najwyzsza jakosc)"/>
                                     <ComboBoxItem Content="256 kbps (Bardzo dobra jakosc)"/>
                                     <ComboBoxItem Content="192 kbps (Standardowa jakosc MP3)"/>
@@ -3319,7 +3322,7 @@ function Get-TabYouTubeXaml {
                                         <ColumnDefinition Width="8"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <ComboBox Grid.Column="0" Name="cmbYtCookies" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Grid.Column="0" Name="cmbYtCookies" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="Brak (tryb anonimowy)"/>
                                         <ComboBoxItem Content="Edge (--cookies-from-browser edge)"/>
                                         <ComboBoxItem Content="Chrome (--cookies-from-browser chrome)"/>
@@ -3333,7 +3336,7 @@ function Get-TabYouTubeXaml {
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Preferowany jezyk sciezki dzwiekowej:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                <ComboBox Name="cmbYtAudioLang" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                <ComboBox Name="cmbYtAudioLang" SelectedIndex="0" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                     <ComboBoxItem Content="Multi-Audio: Polski lektor + Oryginal (obie sciezki w MKV)"/>
                                     <ComboBoxItem Content="Polski (jesli dostepny dubbing / dzwiek PL)"/>
                                     <ComboBoxItem Content="Domyslny / Oryginalny (Original Audio)"/>
@@ -3367,8 +3370,8 @@ function Get-TabYouTubeXaml {
                         <!-- Pasek postepu pobierania -->
                         <StackPanel Grid.Row="4" Margin="0,0,0,6">
                             <DockPanel Margin="0,0,0,3">
-                                <TextBlock Text="Postep zadania yt-dlp:" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Left"/>
-                                <TextBlock Name="lblYtProgress" Text="Gotowy do pracy" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <TextBlock Text="Postep zadania yt-dlp:" FontSize="11" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                                <TextBlock Name="lblYtProgress" Text="Gotowy do pracy" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
                             </DockPanel>
                             <ProgressBar Name="pbYtProgress" Height="14" Minimum="0" Maximum="100" Value="0" Background="#E2E8F0" Foreground="#2563EB" BorderThickness="0"/>
                         </StackPanel>
@@ -3429,24 +3432,45 @@ function Save-YtSettings {
 }
 
 function Load-YtSettings {
+    $hasSettingsFile = $false
     try {
-        if (-not (Test-Path $script:ytSettingsPath)) { return }
-        $raw = Get-Content $script:ytSettingsPath -Raw -Encoding UTF8
-        if ([string]::IsNullOrWhiteSpace($raw)) { return }
-        $cfg = $raw | ConvertFrom-Json
-        if ($cfg.OutputDir -and -not [string]::IsNullOrWhiteSpace([string]$cfg.OutputDir)) {
-            $txtYtFolder.Text = [string]$cfg.OutputDir
-        }
-        if ($null -ne $cfg.CookiesIndex -and $cfg.CookiesIndex -ge 0 -and $cfg.CookiesIndex -lt $cmbYtCookies.Items.Count) {
-            $cmbYtCookies.SelectedIndex = [int]$cfg.CookiesIndex
-        }
-        if ($null -ne $cfg.FormatIndex -and $cfg.FormatIndex -ge 0 -and $cfg.FormatIndex -lt $cmbYtFormat.Items.Count) {
-            $cmbYtFormat.SelectedIndex = [int]$cfg.FormatIndex
-        }
-        if ($null -ne $cfg.AudioLangIndex -and $cfg.AudioLangIndex -ge 0 -and $cfg.AudioLangIndex -lt $cmbYtAudioLang.Items.Count) {
-            $cmbYtAudioLang.SelectedIndex = [int]$cfg.AudioLangIndex
+        if (Test-Path $script:ytSettingsPath) {
+            $raw = Get-Content $script:ytSettingsPath -Raw -Encoding UTF8
+            if (-not [string]::IsNullOrWhiteSpace($raw)) {
+                $cfg = $raw | ConvertFrom-Json
+                $hasSettingsFile = $true
+                if ($cfg.OutputDir -and -not [string]::IsNullOrWhiteSpace([string]$cfg.OutputDir)) {
+                    $txtYtFolder.Text = [string]$cfg.OutputDir
+                }
+                if ($null -ne $cfg.CookiesIndex -and $cfg.CookiesIndex -ge 0 -and $cfg.CookiesIndex -lt $cmbYtCookies.Items.Count) {
+                    $cmbYtCookies.SelectedIndex = [int]$cfg.CookiesIndex
+                }
+                if ($null -ne $cfg.FormatIndex -and $cfg.FormatIndex -ge 0 -and $cfg.FormatIndex -lt $cmbYtFormat.Items.Count) {
+                    $cmbYtFormat.SelectedIndex = [int]$cfg.FormatIndex
+                }
+                if ($null -ne $cfg.AudioLangIndex -and $cfg.AudioLangIndex -ge 0 -and $cfg.AudioLangIndex -lt $cmbYtAudioLang.Items.Count) {
+                    $cmbYtAudioLang.SelectedIndex = [int]$cfg.AudioLangIndex
+                }
+            }
         }
     } catch {}
+
+    if (-not $hasSettingsFile) {
+        $defaultCookieCandidates = @(
+            (Join-Path $script:ToolboxWorkDir "cookies.txt"),
+            (Join-Path $env:USERPROFILE ".ytdlp\cookies.txt")
+        )
+        $foundCookie = $defaultCookieCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($foundCookie -and $cmbYtCookies) {
+            for ($i = 0; $i -lt $cmbYtCookies.Items.Count; $i++) {
+                if ($cmbYtCookies.Items[$i].Content -match 'cookies\.txt') {
+                    $cmbYtCookies.SelectedIndex = $i
+                    Write-Log "Wykryto plik cookies ($foundCookie) - automatycznie aktywowano tryb cookies.txt." "INFO"
+                    break
+                }
+            }
+        }
+    }
 }
 
 function Get-SavedPlaylists {
@@ -4085,8 +4109,6 @@ function Invoke-YtDownloadTask {
     if ($cookiesChoice -match '--cookies-from-browser\s+(\w+)') {
         [void]$argsList.Add("--cookies-from-browser")
         [void]$argsList.Add($matches[1])
-        [void]$argsList.Add("--extractor-args")
-        [void]$argsList.Add("youtube:player_client=tv,web_safari,mweb")
         Write-Log "Uzycie sesji przegladarki ($($matches[1])) do uwierzytelniania YouTube." "INFO"
     } elseif ($cookiesChoice -match 'cookies\.txt') {
         $cookieCandidates = @(
@@ -4098,8 +4120,6 @@ function Invoke-YtDownloadTask {
         if ($cookieFile) {
             [void]$argsList.Add("--cookies")
             [void]$argsList.Add($cookieFile)
-            [void]$argsList.Add("--extractor-args")
-            [void]$argsList.Add("youtube:player_client=tv,web_safari,mweb")
             Write-Log "Uzycie pliku cookies: $cookieFile" "INFO"
         } else {
             Write-Log "Nie znaleziono pliku cookies.txt (szukano w katalogu skryptu, folderze docelowym i $env:USERPROFILE\.ytdlp)." "WARN"
@@ -4278,7 +4298,7 @@ function Get-TabMKVXaml {
                             <GroupBox Grid.Column="0" Header="Kodek i Akceleracja Sprzetowa (GPU)">
                                 <StackPanel Margin="4">
                                     <TextBlock Text="Akcelerator sprzetowy enkodera:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbMkvEncoder" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                    <ComboBox Name="cmbMkvEncoder" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                         <ComboBoxItem Content="Auto (Wykryj karte GPU w locie)"/>
                                         <ComboBoxItem Content="NVIDIA NVENC (nvenc - sprzetowy)"/>
                                         <ComboBoxItem Content="Intel QuickSync (qsv - sprzetowy)"/>
@@ -4287,7 +4307,7 @@ function Get-TabMKVXaml {
                                     </ComboBox>
 
                                     <TextBlock Text="Kodek docelowy wideo:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbMkvCodec" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Name="cmbMkvCodec" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="H.264 / AVC (Plynny CFR, maksymalna kompatybilnosc i jakosc - CRF 18)"/>
                                         <ComboBoxItem Content="Bezstratna kopia (copy - 100% jakosci zrodla / remux)"/>
                                         <ComboBoxItem Content="H.265 / HEVC (Wysoka kompresja -50% miejsca)"/>
@@ -4308,8 +4328,8 @@ function Get-TabMKVXaml {
                         <!-- Pasek postepu konwersji wideo (FFmpeg) -->
                         <StackPanel Grid.Row="2" Margin="0,4,0,10" VerticalAlignment="Top">
                             <DockPanel Margin="0,0,0,3">
-                                <TextBlock Text="Postep konwersji wideo (FFmpeg):" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Left"/>
-                                <TextBlock Name="lblMkvProgress" Text="Gotowy do pracy" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <TextBlock Text="Postep konwersji wideo (FFmpeg):" FontSize="11" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                                <TextBlock Name="lblMkvProgress" Text="Gotowy do pracy" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
                             </DockPanel>
                             <ProgressBar Name="pbMkvProgress" Height="14" Minimum="0" Maximum="100" Value="0" Background="#E2E8F0" Foreground="#2563EB" BorderThickness="0"/>
                         </StackPanel>
@@ -4559,7 +4579,7 @@ function Get-TabGIFXaml {
                                 <GroupBox Grid.Column="0" Header="Sterowanie czasem nagrywania">
                                     <StackPanel Margin="4">
                                         <TextBlock Text="Opoznienie startu (Odliczanie na przelaczenie okna):" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                        <ComboBox Name="cmbGifRecordDelay" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                        <ComboBox Name="cmbGifRecordDelay" SelectedIndex="0" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,8">
                                             <ComboBoxItem Content="3 sekundy (Zalecane na przygotowanie okna)"/>
                                             <ComboBoxItem Content="5 sekund"/>
                                             <ComboBoxItem Content="1 sekunda"/>
@@ -4567,7 +4587,7 @@ function Get-TabGIFXaml {
                                         </ComboBox>
 
                                         <TextBlock Text="Czas trwania nagrania pulpitu:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                        <ComboBox Name="cmbGifRecordDuration" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                        <ComboBox Name="cmbGifRecordDuration" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                             <ComboBoxItem Content="3 sekundy (Krotki klip)"/>
                                             <ComboBoxItem Content="5 sekund (Standard)"/>
                                             <ComboBoxItem Content="8 sekund"/>
@@ -4611,7 +4631,7 @@ function Get-TabGIFXaml {
                             <GroupBox Grid.Column="0" Header="Plynnosc animacji (FPS)">
                                 <StackPanel Margin="4">
                                     <TextBlock Text="Liczba klatek na sekunde:" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbGifFps" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Name="cmbGifFps" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="10 FPS (Bardzo maly rozmiar pliku)"/>
                                         <ComboBoxItem Content="15 FPS (Zalecany standard - zbalansowany)"/>
                                         <ComboBoxItem Content="24 FPS (Plynny ruch kinowy)"/>
@@ -4623,7 +4643,7 @@ function Get-TabGIFXaml {
                             <GroupBox Grid.Column="2" Header="Rozdzielczosc i skalowanie">
                                 <StackPanel Margin="4">
                                     <TextBlock Text="Szerokosc obrazu (proporcje zachowane):" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                                    <ComboBox Name="cmbGifWidth" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                    <ComboBox Name="cmbGifWidth" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                         <ComboBoxItem Content="480 px (Kompaktowy - komunikatory / web)"/>
                                         <ComboBoxItem Content="640 px (Optymalna jakosc standardowa)"/>
                                         <ComboBoxItem Content="720 px (Wysoka jakosc HD)"/>
@@ -4671,8 +4691,8 @@ function Initialize-TabGIF {
             <Border Background="#EF4444" CornerRadius="4" Padding="6,2" Margin="0,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Left">
                 <TextBlock Text="REC" FontWeight="Bold" FontSize="11" Foreground="#FFFFFF"/>
             </Border>
-            <TextBlock Name="txtOverlayTimer" Text="00:00" Foreground="#38BDF8" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0" DockPanel.Dock="Left"/>
-            <Button Name="btnOverlayStop" Content="Zatrzymaj (F9)" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" Height="32" Padding="12,0" BorderThickness="0" Cursor="Hand" DockPanel.Dock="Right"/>
+            <TextBlock Name="txtOverlayTimer" Text="00:00" Foreground="#38BDF8" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0" DockPanel.Dock="Left"/>
+            <Button Name="btnOverlayStop" Content="Zatrzymaj (F9)" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11" Height="32" Padding="12,0" BorderThickness="0" Cursor="Hand" DockPanel.Dock="Right"/>
             <TextBlock Name="txtOverlayTitle" Text="Nagrywanie pulpitu..." Foreground="#E2E8F0" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         </DockPanel>
     </Border>
@@ -4907,7 +4927,7 @@ function Invoke-ScreenRegionSelector {
             </Border>
         </Canvas>
         <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" Background="#0F172A" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="14,6">
-            <TextBlock Text="Zaznacz lewym przyciskiem myszy obszar ekranu do nagrania  |  Klawisz ESC aby anulowac" Foreground="#F8FAFC" FontWeight="Bold" FontSize="12"/>
+            <TextBlock Text="Zaznacz lewym przyciskiem myszy obszar ekranu do nagrania  |  Klawisz ESC aby anulowac" Foreground="#F8FAFC" FontWeight="Bold" FontSize="11"/>
         </Border>
     </Grid>
 </Window>
@@ -5320,7 +5340,7 @@ function Get-TabSanitizeXaml {
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="140"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox Grid.Column="0" Name="cmbSanitizeDrives" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" VerticalContentAlignment="Center"/>
+                                <ComboBox Grid.Column="0" Name="cmbSanitizeDrives" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" VerticalContentAlignment="Center"/>
                                 <Button Grid.Column="2" Name="btnRefreshDrives" Content="Odswiez" Style="{StaticResource SecondaryButton}" Height="30"/>
                                 <Button Grid.Column="4" Name="btnCheckDiskHealth" Content="Sprawdz SMART" Style="{StaticResource SecondaryButton}" Height="30"/>
                                 <Button Grid.Column="6" Name="btnPrepareDisk" Content="Przygotuj (Litera/GPT)" Style="{StaticResource SecondaryButton}" Height="30"/>
@@ -6211,34 +6231,31 @@ Update-SanitizeDriveList
 function Get-TabNmapXaml {
     return @'
             <TabItem Name="tabNmap" Header="Skaner Sieci (Nmap)">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Grid Margin="14" Background="#FFFFFF">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                <Grid Margin="10" Background="#FFFFFF">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
                         <!-- Sekcja celow skanowania -->
-                        <GroupBox Grid.Row="0" Header="Cele skanowania i zakres portow" Margin="0,0,0,8">
+                        <GroupBox Grid.Row="0" Header="Cele skanowania i zakres portow" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*"/>
-                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="10"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="10"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Row="0" Grid.Column="0">
-                                    <TextBlock Text="Cel (IP, CIDR, zakres, host lub domena):" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Cel (IP, CIDR, zakres, host lub domena):" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -6246,34 +6263,34 @@ function Get-TabNmapXaml {
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBox Grid.Column="0" Name="txtNmapTarget" Text=""/>
-                                        <Button Grid.Column="2" Name="btnNmapDetectSubnet" Content="Wykryj podsiec" Style="{StaticResource SecondaryButton}" Height="32"/>
+                                        <Button Grid.Column="2" Name="btnNmapDetectSubnet" Content="Wykryj podsiec" Style="{StaticResource SecondaryButton}" Height="28"/>
                                     </Grid>
                                 </StackPanel>
 
                                 <StackPanel Grid.Row="0" Grid.Column="2">
-                                    <TextBlock Text="Porty (-p, opcjonalnie):" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Porty (-p, opcjonalnie):" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                     <TextBox Name="txtNmapPorts" ToolTip="Np. 22,80,443,3389 lub 1-1024"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Row="0" Grid.Column="4">
-                                    <TextBlock Text="Wyklucz hosty (--exclude):" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Wyklucz hosty (--exclude):" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                     <TextBox Name="txtNmapExclude" ToolTip="Np. 192.168.1.1"/>
                                 </StackPanel>
                             </Grid>
                         </GroupBox>
 
                         <!-- Profil i opcje skanowania -->
-                        <Grid Grid.Row="1" Margin="0,0,0,8">
+                        <Grid Grid.Row="1" Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
                             <GroupBox Grid.Column="0" Header="Profil i wydajnosc" Margin="0">
                                 <StackPanel>
-                                    <TextBlock Text="Profil skanowania:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                    <ComboBox Name="cmbNmapProfile" SelectedIndex="1" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                    <TextBlock Text="Profil skanowania:" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                    <ComboBox Name="cmbNmapProfile" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,6">
                                         <ComboBoxItem Content="PowerShell Native - Odkrywanie hostow (bez instalacji Nmap)"/>
                                         <ComboBoxItem Content="PowerShell Native - Skan portow TCP (bez instalacji Nmap)"/>
                                         <ComboBoxItem Content="Nmap: Ping Sweep - odkrywanie aktywnych hostow (-sn)"/>
@@ -6290,12 +6307,12 @@ function Get-TabNmapXaml {
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="8"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Agresywnosc / Timing:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                            <ComboBox Name="cmbNmapTiming" SelectedIndex="1" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8">
+                                            <TextBlock Text="Agresywnosc / Timing:" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                            <ComboBox Name="cmbNmapTiming" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                                 <ComboBoxItem Content="T3 - Normalny (domyslny)"/>
                                                 <ComboBoxItem Content="T4 - Agresywny (szybki LAN)"/>
                                                 <ComboBoxItem Content="T2 - Uprzejmy (niski ruch)"/>
@@ -6304,8 +6321,8 @@ function Get-TabNmapXaml {
                                             </ComboBox>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <TextBlock Text="Dodatkowe flagi CLI:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                            <TextBox Name="txtNmapExtraArgs" Height="30" ToolTip="Np. --reason --packet-trace"/>
+                                            <TextBlock Text="Dodatkowe flagi CLI:" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                            <TextBox Name="txtNmapExtraArgs" Height="28" ToolTip="Np. --reason --packet-trace"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
@@ -6313,40 +6330,40 @@ function Get-TabNmapXaml {
 
                             <GroupBox Grid.Column="2" Header="Opcje zaawansowane (NSE i detekcja)" Margin="0">
                                 <UniformGrid Columns="2" VerticalAlignment="Top">
-                                    <CheckBox Name="chkNmapServiceVersion" Content="Wersje uslug (-sV)" Margin="0,4,8,4"/>
-                                    <CheckBox Name="chkNmapOsDetect" Content="System OS (-O)" Margin="0,4,0,4"/>
-                                    <CheckBox Name="chkNmapSkipPing" Content="Pomin ping (-Pn)" Margin="0,4,8,4"/>
-                                    <CheckBox Name="chkNmapDefaultScripts" Content="Skrypty NSE (-sC)" Margin="0,4,0,4"/>
-                                    <CheckBox Name="chkNmapNoDns" Content="Bez DNS (-n)" IsChecked="True" Margin="0,4,8,4"/>
-                                    <CheckBox Name="chkNmapOpenOnly" Content="Tylko otwarte (--open)" IsChecked="True" Margin="0,4,0,4"/>
+                                    <CheckBox Name="chkNmapServiceVersion" Content="Wersje uslug (-sV)" Margin="0,3,8,3"/>
+                                    <CheckBox Name="chkNmapOsDetect" Content="System OS (-O)" Margin="0,3,0,3"/>
+                                    <CheckBox Name="chkNmapSkipPing" Content="Pomin ping (-Pn)" Margin="0,3,8,3"/>
+                                    <CheckBox Name="chkNmapDefaultScripts" Content="Skrypty NSE (-sC)" Margin="0,3,0,3"/>
+                                    <CheckBox Name="chkNmapNoDns" Content="Bez DNS (-n)" IsChecked="True" Margin="0,3,8,3"/>
+                                    <CheckBox Name="chkNmapOpenOnly" Content="Tylko otwarte (--open)" IsChecked="True" Margin="0,3,0,3"/>
                                 </UniformGrid>
                             </GroupBox>
                         </Grid>
 
                         <!-- Podglad komendy -->
-                        <Grid Grid.Row="2" Margin="0,0,0,8">
+                        <Grid Grid.Row="2" Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Podglad polecenia:" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <TextBox Grid.Column="2" Name="txtNmapCmdPreview" IsReadOnly="True" Background="#F8FAFC" FontFamily="Consolas" FontSize="12" Height="28"/>
+                            <TextBox Grid.Column="2" Name="txtNmapCmdPreview" IsReadOnly="True" Background="#F8FAFC" FontFamily="Consolas" FontSize="11" Height="26"/>
                         </Grid>
 
                         <!-- Pasek postepu i przyciski akcji -->
-                        <Grid Grid.Row="3" Margin="0,0,0,8">
+                        <Grid Grid.Row="3" Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <DockPanel Margin="0,0,0,3">
-                                    <TextBlock Text="Postep skanowania Nmap:" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Left"/>
-                                    <TextBlock Name="lblNmapStatus" Text="Gotowy" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <DockPanel Margin="0,0,0,2">
+                                    <TextBlock Text="Postep skanowania Nmap:" FontSize="11" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                                    <TextBlock Name="lblNmapStatus" Text="Gotowy" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
                                 </DockPanel>
-                                <ProgressBar Name="pbNmapProgress" Height="14" Minimum="0" Maximum="100" Value="0" Background="#E2E8F0" Foreground="#2563EB" BorderThickness="0"/>
+                                <ProgressBar Name="pbNmapProgress" Height="12" Minimum="0" Maximum="100" Value="0" Background="#E2E8F0" Foreground="#2563EB" BorderThickness="0"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -6357,35 +6374,44 @@ function Get-TabNmapXaml {
                             </StackPanel>
                         </Grid>
 
-                        <!-- Wynik skanowania Nmap: Tabela + Log surowy -->
-                        <TabControl Grid.Row="5" Name="tcNmapResults" Background="#FFFFFF" BorderBrush="#CBD5E1" MinHeight="220">
+                        <!-- Wynik skanowania Nmap: tylko ta sekcja jest przewijana -->
+                        <TabControl Grid.Row="4" Name="tcNmapResults" Background="#FFFFFF" BorderBrush="#CBD5E1" MinHeight="160">
                             <TabItem Header="Tabela wynikow">
                                 <DataGrid Name="dgNmapResults" AutoGenerateColumns="False" IsReadOnly="True"
                                           CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True"
                                           HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                           HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC"
-                                          Background="#FFFFFF" Foreground="#0F172A" FontSize="12" RowHeight="28"
+                                          Background="#FFFFFF" Foreground="#0F172A" FontSize="11" MinRowHeight="24"
+                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                                           BorderThickness="0" SelectionUnit="FullRow">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Host (IP)" Binding="{Binding IP}" Width="135" FontWeight="SemiBold"/>
+                                        <DataGridTextColumn Header="Host (IP)" Binding="{Binding IP}" Width="125" FontWeight="SemiBold"/>
                                         <DataGridTextColumn Header="Nazwa DNS" Binding="{Binding Hostname}" Width="180"/>
-                                        <DataGridTextColumn Header="MAC / Adres" Binding="{Binding MAC}" Width="150"/>
-                                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="75"/>
+                                        <DataGridTextColumn Header="MAC / Producent" Binding="{Binding MAC}" Width="170"/>
+                                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="60"/>
                                         <DataGridTextColumn Header="Ping" Binding="{Binding Latency}" Width="65"/>
-                                        <DataGridTextColumn Header="Otwarte porty / Uslugi" Binding="{Binding Ports}" Width="*"/>
+                                        <DataGridTextColumn Header="Otwarte porty / Uslugi" Binding="{Binding Ports}" Width="*">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                                    <Setter Property="FontSize" Value="11"/>
+                                                    <Setter Property="Padding" Value="2,3,2,3"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </TabItem>
-                            <TabItem Header="Log surowy">
+                            <TabItem Header="Raport konsolowy (Tabela + Log)">
                                 <TextBox Name="txtNmapOutput" Background="#0F172A" Foreground="#E2E8F0"
-                                         FontFamily="Consolas" FontSize="12" IsReadOnly="True"
+                                         FontFamily="Consolas" FontSize="11" IsReadOnly="True"
                                          AcceptsReturn="True" TextWrapping="NoWrap"
                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                                         MinHeight="190" Height="Auto" BorderThickness="0" Padding="8"/>
+                                         Height="Auto" VerticalContentAlignment="Top"
+                                         BorderThickness="0" Padding="8"/>
                             </TabItem>
                         </TabControl>
-                    </Grid>
-                </ScrollViewer>
+                </Grid>
             </TabItem>
 '@
 }
@@ -6422,6 +6448,109 @@ function Initialize-TabNmap {
     $script:nmapStopRequested = $false
     $script:nmapLastXmlPath = $null
 
+    function Remove-LastNmapTempXml {
+        if ($script:nmapLastXmlPath -and (Test-Path -LiteralPath $script:nmapLastXmlPath)) {
+            try { Remove-Item -LiteralPath $script:nmapLastXmlPath -Force -ErrorAction SilentlyContinue } catch {}
+        }
+        $script:nmapLastXmlPath = $null
+    }
+
+    $window.Add_Closed({ Remove-LastNmapTempXml })
+
+    function Format-NmapConsoleTable {
+        param(
+            [Parameter(Mandatory = $false)]$Items,
+            [string]$Title = "RAPORT SKANOWANIA SIECI",
+            [string]$Summary = ""
+        )
+
+        $sb = [System.Text.StringBuilder]::new()
+        $rows = @($Items)
+        if ($rows.Count -eq 0) {
+            [void]$sb.AppendLine("=== $Title ===")
+            [void]$sb.AppendLine("(Brak aktywnych hostow spelniajacych kryteria)")
+            if ($Summary) { [void]$sb.AppendLine($Summary) }
+            return $sb.ToString()
+        }
+
+        $cols = @(
+            @{ Key = 'IP';       Header = 'HOST (IP)';              Min = 11; Max = 18 }
+            @{ Key = 'Hostname'; Header = 'NAZWA DNS';              Min = 11; Max = 26 }
+            @{ Key = 'MAC';      Header = 'MAC / PRODUCENT';        Min = 15; Max = 28 }
+            @{ Key = 'Status';   Header = 'STATUS';                 Min = 6;  Max = 8  }
+            @{ Key = 'Latency';  Header = 'PING';                   Min = 5;  Max = 9  }
+            @{ Key = 'Ports';    Header = 'OTWARTE PORTY / USLUGI'; Min = 22; Max = 64 }
+        )
+
+        $widths = @{}
+        foreach ($c in $cols) {
+            $w = [Math]::Max($c.Min, $c.Header.Length)
+            foreach ($r in $rows) {
+                $val = [string]($r.($c.Key))
+                if ($val.Length -gt $w) { $w = $val.Length }
+            }
+            if ($w -gt $c.Max) { $w = $c.Max }
+            $widths[$c.Key] = $w
+        }
+
+        $sepParts = foreach ($c in $cols) { '-' * ($widths[$c.Key] + 2) }
+        $sepLine = '+' + ($sepParts -join '+') + '+'
+
+        [void]$sb.AppendLine("=== $Title ===")
+        [void]$sb.AppendLine($sepLine)
+        $hdrCells = foreach ($c in $cols) { ' ' + $c.Header.PadRight($widths[$c.Key]) + ' ' }
+        [void]$sb.AppendLine('|' + ($hdrCells -join '|') + '|')
+        [void]$sb.AppendLine($sepLine)
+
+        foreach ($r in $rows) {
+            $cellLines = @{}
+            $maxLines = 1
+            foreach ($c in $cols) {
+                $raw = [string]($r.($c.Key))
+                if ([string]::IsNullOrEmpty($raw)) { $raw = '-' }
+                $cw = $widths[$c.Key]
+                $wrapped = [System.Collections.Generic.List[string]]::new()
+                if ($c.Key -eq 'Ports' -and $raw.Length -gt $cw) {
+                    $cur = ''
+                    foreach ($tok in ($raw -split ',\s*')) {
+                        $piece = if ($cur) { "$cur, $tok" } else { $tok }
+                        if ($piece.Length -le $cw) {
+                            $cur = $piece
+                        } else {
+                            if ($cur) { [void]$wrapped.Add($cur) }
+                            while ($tok.Length -gt $cw) {
+                                [void]$wrapped.Add($tok.Substring(0, $cw))
+                                $tok = $tok.Substring($cw)
+                            }
+                            $cur = $tok
+                        }
+                    }
+                    if ($cur) { [void]$wrapped.Add($cur) }
+                } else {
+                    if ($raw.Length -gt $cw) { $raw = $raw.Substring(0, $cw - 3) + '...' }
+                    [void]$wrapped.Add($raw)
+                }
+                $cellLines[$c.Key] = $wrapped
+                if ($wrapped.Count -gt $maxLines) { $maxLines = $wrapped.Count }
+            }
+
+            for ($li = 0; $li -lt $maxLines; $li++) {
+                $rowCells = foreach ($c in $cols) {
+                    $list = $cellLines[$c.Key]
+                    $txt = if ($li -lt $list.Count) { $list[$li] } else { '' }
+                    ' ' + $txt.PadRight($widths[$c.Key]) + ' '
+                }
+                [void]$sb.AppendLine('|' + ($rowCells -join '|') + '|')
+            }
+        }
+
+        [void]$sb.AppendLine($sepLine)
+        if ($Summary) {
+            [void]$sb.AppendLine($Summary)
+        }
+        return $sb.ToString()
+    }
+
     function Get-LocalSubnetCidr {
         try {
             $cfg = Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object { $_.IPv4DefaultGateway -and $_.IPv4Address } | Select-Object -First 1
@@ -6440,68 +6569,81 @@ function Initialize-TabNmap {
     }
 
     function Build-NmapArguments {
-        param([string]$XmlOutPath = "")
+        param(
+            [string]$XmlOutPath = "",
+            [switch]$ForPreview
+        )
 
-        $args = [System.Collections.Generic.List[string]]::new()
+        $nmapArgs = [System.Collections.Generic.List[string]]::new()
         $profileIdx = $cmbNmapProfile.SelectedIndex
+        $portsText = $txtNmapPorts.Text.Trim()
+        $hasCustomPorts = -not [string]::IsNullOrWhiteSpace($portsText)
+
         switch ($profileIdx) {
-            2 { [void]$args.Add("-sn") }
-            3 { [void]$args.Add("-F") }
-            4 { [void]$args.Add("-sT") }
-            5 { [void]$args.Add("-sS") }
-            6 { [void]$args.Add("-sV"); [void]$args.Add("--version-intensity"); [void]$args.Add("5") }
-            7 { [void]$args.Add("-O"); [void]$args.Add("--traceroute") }
-            8 { [void]$args.Add("-p-") }
-            9 { [void]$args.Add("--script"); [void]$args.Add("vuln,safe"); [void]$args.Add("-sV") }
-            10 { [void]$args.Add("-sU"); [void]$args.Add("--top-ports"); [void]$args.Add("50") }
+            2 { [void]$nmapArgs.Add("-sn") }
+            3 { [void]$nmapArgs.Add("-F") }
+            4 { [void]$nmapArgs.Add("-sT") }
+            5 { [void]$nmapArgs.Add("-sS") }
+            6 { [void]$nmapArgs.Add("-sV"); [void]$nmapArgs.Add("--version-intensity"); [void]$nmapArgs.Add("5") }
+            7 { [void]$nmapArgs.Add("-O"); [void]$nmapArgs.Add("--traceroute") }
+            8 { [void]$nmapArgs.Add("-p-") }
+            9 { [void]$nmapArgs.Add("--script"); [void]$nmapArgs.Add("vuln,safe"); [void]$nmapArgs.Add("-sV") }
+            10 {
+                [void]$nmapArgs.Add("-sU")
+                if (-not $hasCustomPorts) {
+                    [void]$nmapArgs.Add("--top-ports")
+                    [void]$nmapArgs.Add("50")
+                }
+            }
         }
 
         if ($cmbNmapTiming.Text -match '^(T[1-5])') {
-            [void]$args.Add("-$($matches[1])")
+            [void]$nmapArgs.Add("-$($matches[1])")
         }
 
-        if ($chkNmapServiceVersion.IsChecked -and -not $args.Contains("-sV")) { [void]$args.Add("-sV") }
-        if ($chkNmapOsDetect.IsChecked -and -not $args.Contains("-O")) { [void]$args.Add("-O") }
-        if ($chkNmapSkipPing.IsChecked) { [void]$args.Add("-Pn") }
-        if ($chkNmapDefaultScripts.IsChecked -and -not $args.Contains("-sC")) { [void]$args.Add("-sC") }
-        if ($chkNmapNoDns.IsChecked) { [void]$args.Add("-n") }
-        if ($chkNmapOpenOnly.IsChecked) { [void]$args.Add("--open") }
+        if ($chkNmapServiceVersion.IsChecked -and -not $nmapArgs.Contains("-sV")) { [void]$nmapArgs.Add("-sV") }
+        if ($chkNmapOsDetect.IsChecked -and -not $nmapArgs.Contains("-O")) { [void]$nmapArgs.Add("-O") }
+        if ($chkNmapSkipPing.IsChecked) { [void]$nmapArgs.Add("-Pn") }
+        if ($chkNmapDefaultScripts.IsChecked -and -not $nmapArgs.Contains("-sC")) { [void]$nmapArgs.Add("-sC") }
+        if ($chkNmapNoDns.IsChecked) { [void]$nmapArgs.Add("-n") }
+        if ($chkNmapOpenOnly.IsChecked) { [void]$nmapArgs.Add("--open") }
 
-        $portsText = $txtNmapPorts.Text.Trim()
-        if (-not [string]::IsNullOrWhiteSpace($portsText) -and -not $args.Contains("-sn")) {
-            [void]$args.Add("-p")
-            [void]$args.Add($portsText)
+        if ($hasCustomPorts -and -not $nmapArgs.Contains("-sn") -and -not $nmapArgs.Contains("-p-")) {
+            [void]$nmapArgs.Add("-p")
+            [void]$nmapArgs.Add($portsText)
         }
 
         $exclText = $txtNmapExclude.Text.Trim()
         if (-not [string]::IsNullOrWhiteSpace($exclText)) {
-            [void]$args.Add("--exclude")
-            [void]$args.Add($exclText)
+            [void]$nmapArgs.Add("--exclude")
+            [void]$nmapArgs.Add($exclText)
         }
 
         $extraText = $txtNmapExtraArgs.Text.Trim()
         if (-not [string]::IsNullOrWhiteSpace($extraText)) {
             foreach ($tok in ($extraText -split '\s+')) {
-                if (-not [string]::IsNullOrWhiteSpace($tok)) { [void]$args.Add($tok) }
+                if (-not [string]::IsNullOrWhiteSpace($tok)) { [void]$nmapArgs.Add($tok) }
             }
         }
 
-        [void]$args.Add("--stats-every")
-        [void]$args.Add("2s")
+        if (-not $ForPreview) {
+            [void]$nmapArgs.Add("--stats-every")
+            [void]$nmapArgs.Add("2s")
+        }
 
         if (-not [string]::IsNullOrWhiteSpace($XmlOutPath)) {
-            [void]$args.Add("-oX")
-            [void]$args.Add($XmlOutPath)
+            [void]$nmapArgs.Add("-oX")
+            [void]$nmapArgs.Add($XmlOutPath)
         }
 
         $targetText = $txtNmapTarget.Text.Trim()
         if (-not [string]::IsNullOrWhiteSpace($targetText)) {
             foreach ($t in ($targetText -split '\s+')) {
-                if (-not [string]::IsNullOrWhiteSpace($t)) { [void]$args.Add($t) }
+                if (-not [string]::IsNullOrWhiteSpace($t)) { [void]$nmapArgs.Add($t) }
             }
         }
 
-        return $args
+        return $nmapArgs
     }
 
     function Update-NmapPreview {
@@ -6511,7 +6653,7 @@ function Initialize-TabNmap {
             $txtNmapCmdPreview.Text = "[PowerShell Native $modeLabel] Target: $($txtNmapTarget.Text.Trim())$pInfo"
             return
         }
-        $previewArgs = Build-NmapArguments
+        $previewArgs = Build-NmapArguments -ForPreview
         $txtNmapCmdPreview.Text = "nmap " + ($previewArgs -join " ")
     }
 
@@ -6530,18 +6672,45 @@ function Initialize-TabNmap {
             if ($t -match '^(\d+\.\d+\.\d+\.\d+)/(\d+)$') {
                 $baseIp = $matches[1]
                 $prefix = [int]$matches[2]
-                if ($prefix -lt 22) { $prefix = 22 }
-                $bytes = [System.Net.IPAddress]::Parse($baseIp).GetAddressBytes()
+                $parsedIp = $null
+                if (-not [System.Net.IPAddress]::TryParse($baseIp, [ref]$parsedIp)) {
+                    Write-Log "Pominieto nieprawidlowy adres CIDR: $t" "WARN"
+                    continue
+                }
+                if ($prefix -gt 32) {
+                    Write-Log "Pominieto nieprawidlowa maske CIDR: $t" "WARN"
+                    continue
+                }
+                if ($prefix -lt 22) {
+                    Write-Log "Maska /$prefix dla $t zostala ograniczona do /22 (max 1022 hostow w trybie PowerShell Native)." "WARN"
+                    $prefix = 22
+                }
+                $bytes = $parsedIp.GetAddressBytes()
                 $ipInt = ([uint32]$bytes[0] -shl 24) -bor ([uint32]$bytes[1] -shl 16) -bor ([uint32]$bytes[2] -shl 8) -bor [uint32]$bytes[3]
                 $mask = if ($prefix -eq 0) { [uint32]0 } else { [uint32]::MaxValue -shl (32 - $prefix) }
                 $net = $ipInt -band $mask
                 $bcast = $net -bor (-bnot $mask)
-                for ($cur = $net + 1; $cur -lt $bcast; $cur++) {
-                    $ipOut = "{0}.{1}.{2}.{3}" -f (($cur -shr 24) -band 0xFF), (($cur -shr 16) -band 0xFF), (($cur -shr 8) -band 0xFF), ($cur -band 0xFF)
+                if ($prefix -eq 32) {
+                    $ipOut = "{0}.{1}.{2}.{3}" -f (($net -shr 24) -band 0xFF), (($net -shr 16) -band 0xFF), (($net -shr 8) -band 0xFF), ($net -band 0xFF)
                     if (-not $exclSet.Contains($ipOut)) { [void]$hosts.Add($ipOut) }
+                } elseif ($prefix -eq 31) {
+                    for ($cur = $net; $cur -le $bcast; $cur++) {
+                        $ipOut = "{0}.{1}.{2}.{3}" -f (($cur -shr 24) -band 0xFF), (($cur -shr 16) -band 0xFF), (($cur -shr 8) -band 0xFF), ($cur -band 0xFF)
+                        if (-not $exclSet.Contains($ipOut)) { [void]$hosts.Add($ipOut) }
+                    }
+                } else {
+                    for ($cur = $net + 1; $cur -lt $bcast; $cur++) {
+                        $ipOut = "{0}.{1}.{2}.{3}" -f (($cur -shr 24) -band 0xFF), (($cur -shr 16) -band 0xFF), (($cur -shr 8) -band 0xFF), ($cur -band 0xFF)
+                        if (-not $exclSet.Contains($ipOut)) { [void]$hosts.Add($ipOut) }
+                    }
                 }
             } elseif ($t -match '^(\d+\.\d+\.\d+\.)(\d+)-(\d+)$') {
                 $pfx = $matches[1]; $s = [int]$matches[2]; $e = [int]$matches[3]
+                $baseCheck = $null
+                if (-not [System.Net.IPAddress]::TryParse("${pfx}1", [ref]$baseCheck) -or $s -lt 0 -or $e -gt 255 -or $s -gt $e) {
+                    Write-Log "Pominieto nieprawidlowy zakres IP: $t (dozwolone 0-255, start <= koniec)." "WARN"
+                    continue
+                }
                 for ($i = $s; $i -le $e; $i++) {
                     $ipOut = "$pfx$i"
                     if (-not $exclSet.Contains($ipOut)) { [void]$hosts.Add($ipOut) }
@@ -6651,6 +6820,7 @@ function Initialize-TabNmap {
         $portScript = {
             param($ip, $port)
             $tc = New-Object System.Net.Sockets.TcpClient
+            $ar = $null
             try {
                 $ar = $tc.BeginConnect($ip, $port, $null, $null)
                 $ok = $ar.AsyncWaitHandle.WaitOne(300, $false)
@@ -6658,7 +6828,10 @@ function Initialize-TabNmap {
                     $tc.EndConnect($ar)
                     return $port
                 }
-            } catch {} finally { $tc.Close() }
+            } catch {} finally {
+                if ($ar -and $ar.AsyncWaitHandle) { try { $ar.AsyncWaitHandle.Close() } catch {} }
+                $tc.Close()
+            }
             return $null
         }
 
@@ -6680,6 +6853,7 @@ function Initialize-TabNmap {
             if ($ScanPorts -and $ports.Count -gt 0) {
                 $pJobs = [System.Collections.Generic.List[object]]::new()
                 foreach ($pt in $ports) {
+                    if ($script:nmapStopRequested) { break }
                     $ps2 = [PowerShell]::Create()
                     $ps2.RunspacePool = $pool
                     [void]$ps2.AddScript($portScript).AddArgument($uh.IP).AddArgument($pt)
@@ -6687,12 +6861,18 @@ function Initialize-TabNmap {
                 }
                 $openList = [System.Collections.Generic.List[int]]::new()
                 foreach ($pj in $pJobs) {
+                    if ($script:nmapStopRequested) {
+                        try { $pj.PS.Stop() } catch {}
+                        $pj.PS.Dispose()
+                        continue
+                    }
                     $rPort = $pj.PS.EndInvoke($pj.Handle)
                     $pj.PS.Dispose()
                     foreach ($item in $rPort) {
                         if ($null -ne $item) { [void]$openList.Add([int]$item) }
                     }
                 }
+                if ($script:nmapStopRequested) { break }
                 $openSorted = $openList | Sort-Object
                 if ($openSorted.Count -gt 0) {
                     foreach ($op in $openSorted) {
@@ -6724,10 +6904,20 @@ function Initialize-TabNmap {
         }
 
         $pool.Close(); $pool.Dispose()
+        $summaryLine = "Podsumowanie: aktywnych hostow $($upHosts.Count) / $($hosts.Count), otwartych portow TCP: $totalOpen"
+        $tableText = Format-NmapConsoleTable -Items $script:nmapTableItems -Title "TABELA WYNIKOW (PowerShell Native)" -Summary $summaryLine
+        if ($script:nmapStopRequested) {
+            $lblNmapStatus.Text = "Zatrzymano"
+            $txtNmapOutput.Text = "$tableText`r`n--- LOG PRZEBIEGU (PRZERWANO) ---`r`n$($txtNmapOutput.Text)"
+            $txtNmapOutput.ScrollToHome()
+            Write-Log "Skanowanie zatrzymane przez uzytkownika." "WARN"
+            return
+        }
         $pbNmapProgress.Value = 100
         $lblNmapStatus.Text = "Zakonczono (100%)"
-        $txtNmapOutput.AppendText("`r`n=== Podsumowanie: aktywnych hostow $($upHosts.Count) / $($hosts.Count), otwartych portow TCP: $totalOpen ===`r`n")
-        $txtNmapOutput.ScrollToEnd()
+        $txtNmapOutput.Text = "$tableText`r`n--- LOG PRZEBIEGU ---`r`n$($txtNmapOutput.Text)"
+        $txtNmapOutput.ScrollToHome()
+        if ($tcNmapResults -and $script:nmapTableItems.Count -gt 0) { $tcNmapResults.SelectedIndex = 0 }
         Write-Log "PowerShell Native Scan zakonczony. Aktywnych hostow: $($upHosts.Count), otwartych portow: $totalOpen." "OK"
     }
 
@@ -6837,6 +7027,12 @@ function Initialize-TabNmap {
         $nmapExe = Ensure-Nmap -LogCallback ${function:Write-Log}
         if (-not $nmapExe) { return }
 
+        Remove-LastNmapTempXml
+
+        if (($cmbNmapProfile.SelectedIndex -in @(2, 8)) -and -not [string]::IsNullOrWhiteSpace($txtNmapPorts.Text)) {
+            Write-Log "Wybrany profil (-sn lub -p-) ignoruje recznie wpisane porty w polu -p." "WARN"
+        }
+
         if (($cmbNmapProfile.SelectedIndex -in @(5, 7, 10)) -and -not (Test-IsAdmin)) {
             Write-Log "Wybrany tryb Nmap (-sS / -O / -sU) wymaga uprawnien Administratora oraz sterownika Npcap." "WARN"
         }
@@ -6856,28 +7052,57 @@ function Initialize-TabNmap {
         }
 
         $psi = New-Object System.Diagnostics.ProcessStartInfo
-        $psi.FileName = "cmd.exe"
-        $psi.Arguments = "/c ""`"$nmapExe`" $($quoted -join ' ') 2>&1"""
+        $psi.FileName = $nmapExe
+        $psi.Arguments = ($quoted -join ' ')
         $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
         $psi.UseShellExecute = $false
         $psi.CreateNoWindow = $true
 
         try {
             $script:nmapProcess = [System.Diagnostics.Process]::Start($psi)
-            while (-not $script:nmapProcess.StandardOutput.EndOfStream) {
-                $line = $script:nmapProcess.StandardOutput.ReadLine()
-                if ($null -ne $line) {
-                    if ($line -match 'About\s+([0-9\.]+)%\s+done') {
-                        $pct = [double]$matches[1]
-                        $pbNmapProgress.Value = $pct
-                        $lblNmapStatus.Text = "$pct %"
+            $outTask = $script:nmapProcess.StandardOutput.ReadLineAsync()
+            $errTask = $script:nmapProcess.StandardError.ReadLineAsync()
+
+            while ($true) {
+                if ($outTask -and $outTask.IsCompleted) {
+                    $line = $outTask.Result
+                    if ($null -ne $line) {
+                        if ($line -match 'About\s+([0-9\.]+)%\s+done') {
+                            $pct = [double]$matches[1]
+                            $pbNmapProgress.Value = $pct
+                            $lblNmapStatus.Text = "$pct %"
+                        } else {
+                            $txtNmapOutput.AppendText("$line`r`n")
+                            $txtNmapOutput.ScrollToEnd()
+                        }
+                        $outTask = $script:nmapProcess.StandardOutput.ReadLineAsync()
                     } else {
-                        $txtNmapOutput.AppendText("$line`r`n")
-                        $txtNmapOutput.ScrollToEnd()
+                        $outTask = $null
                     }
                 }
+
+                if ($errTask -and $errTask.IsCompleted) {
+                    $errLine = $errTask.Result
+                    if ($null -ne $errLine) {
+                        $txtNmapOutput.AppendText("[STDERR] $errLine`r`n")
+                        $txtNmapOutput.ScrollToEnd()
+                        $errTask = $script:nmapProcess.StandardError.ReadLineAsync()
+                    } else {
+                        $errTask = $null
+                    }
+                }
+
                 $window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+
                 if ($script:nmapStopRequested) { break }
+                if (-not $outTask -and -not $errTask -and $script:nmapProcess.HasExited) { break }
+
+                Start-Sleep -Milliseconds 40
+            }
+
+            if (-not $script:nmapProcess.HasExited -and $script:nmapStopRequested) {
+                try { $script:nmapProcess.Kill() } catch {}
             }
             $script:nmapProcess.WaitForExit()
 
@@ -6887,21 +7112,32 @@ function Initialize-TabNmap {
             } elseif ($script:nmapProcess.ExitCode -eq 0) {
                 $pbNmapProgress.Value = 100
                 $lblNmapStatus.Text = "Zakonczono (100%)"
-                if (Test-Path $xmlPath) {
+                if (Test-Path -LiteralPath $xmlPath) {
                     try {
                         [xml]$xDoc = Get-Content -LiteralPath $xmlPath -Raw -Encoding UTF8
-                        $hostsUp = @($xDoc.nmaprun.host | Where-Object { $_.status.state -eq 'up' })
+                        $hostsUp = @($xDoc.nmaprun.host | Where-Object { $_ -and $_.status -and $_.status.state -eq 'up' })
                         $openPortsCount = 0
                         foreach ($h in $hostsUp) {
                             $ipAddr = ($h.address | Where-Object { $_.addrtype -in @('ipv4', 'ipv6') } | Select-Object -First 1).addr
                             $macNode = $h.address | Where-Object { $_.addrtype -eq 'mac' } | Select-Object -First 1
                             $macText = if ($macNode) { if ($macNode.vendor) { "$($macNode.addr) ($($macNode.vendor))" } else { $macNode.addr } } else { "-" }
-                            $dnsNode = $h.hostnames.hostname | Select-Object -First 1
+                            $dnsNode = if ($h.hostnames -and $h.hostnames.hostname) { $h.hostnames.hostname | Select-Object -First 1 } else { $null }
                             $dnsText = if ($dnsNode -and $dnsNode.name) { $dnsNode.name } else { "-" }
-                            $openPorts = @($h.ports.port | Where-Object { $_.state.state -eq 'open' })
+                            $latencyText = "-"
+                            if ($h.times -and $h.times.srtt) {
+                                $srttUs = 0
+                                if ([double]::TryParse([string]$h.times.srtt, [ref]$srttUs)) {
+                                    $ms = [Math]::Round($srttUs / 1000.0, 1)
+                                    $latencyText = if ($ms -lt 1) { "<1ms" } else { "${ms}ms" }
+                                }
+                            }
+                            $openPorts = @()
+                            if ($h.ports -and $h.ports.port) {
+                                $openPorts = @($h.ports.port | Where-Object { $_.state -and $_.state.state -eq 'open' })
+                            }
                             $openPortsCount += $openPorts.Count
                             $pLabels = foreach ($op in $openPorts) {
-                                $svcName = if ($op.service.name) { $op.service.name } else { "unknown" }
+                                $svcName = if ($op.service -and $op.service.name) { $op.service.name } else { "unknown" }
                                 "$($op.portid)/$($op.protocol) ($svcName)"
                             }
                             $script:nmapTableItems.Add([PSCustomObject]@{
@@ -6909,13 +7145,18 @@ function Initialize-TabNmap {
                                 Hostname = $dnsText
                                 MAC      = $macText
                                 Status   = "UP"
-                                Latency  = "-"
+                                Latency  = $latencyText
                                 Ports    = if ($pLabels) { $pLabels -join ", " } else { "brak otwartych" }
                             })
                         }
+                        $summaryLine = "Podsumowanie: aktywnych hostow $($hostsUp.Count), otwartych portow: $openPortsCount"
+                        $tableText = Format-NmapConsoleTable -Items $script:nmapTableItems -Title "TABELA WYNIKOW NMAP" -Summary $summaryLine
+                        $txtNmapOutput.Text = "$tableText`r`n--- SUROWY LOG NMAP ---`r`n$($txtNmapOutput.Text)"
+                        $txtNmapOutput.ScrollToHome()
+                        if ($tcNmapResults -and $hostsUp.Count -gt 0) { $tcNmapResults.SelectedIndex = 0 }
                         Write-Log "Nmap zakonczony pomyslnie. Aktywnych hostow: $($hostsUp.Count), otwartych portow: $openPortsCount." "OK"
                     } catch {
-                        Write-Log "Nmap zakonczony pomyslnie." "OK"
+                        Write-Log "Nmap zakonczony, ale nie udalo sie sparsowac XML: $($_.Exception.Message)" "WARN"
                     }
                 } else {
                     Write-Log "Nmap zakonczony pomyslnie." "OK"
@@ -6977,23 +7218,23 @@ $tabsXaml = $tabsXamlBuilder.ToString()
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Toolbox IT - Panel Narzedziowy" Height="950" Width="1160" MinHeight="820" MinWidth="1020"
+        Title="Toolbox IT - Panel Narzedziowy" Height="1000" Width="1500" MinHeight="760" MinWidth="1160"
         WindowStartupLocation="CenterScreen" Background="#F1F5F9" AllowDrop="True">
     <Window.Resources>
         <Style TargetType="TabItem">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#1E293B"/>
-            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Padding" Value="14,7"/>
         </Style>
 
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Background" Value="#2563EB"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="Padding" Value="18,0"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="14,0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
@@ -7001,10 +7242,10 @@ $tabsXaml = $tabsXamlBuilder.ToString()
         <Style x:Key="SecondaryButton" TargetType="Button">
             <Setter Property="Background" Value="#E2E8F0"/>
             <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="10,0"/>
             <Setter Property="BorderBrush" Value="#CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -7015,61 +7256,74 @@ $tabsXaml = $tabsXamlBuilder.ToString()
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="BorderBrush" Value="#94A3B8"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="BorderBrush" Value="#94A3B8"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Height" Value="28"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="Margin" Value="0,3,0,3"/>
         </Style>
 
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
         </Style>
 
         <Style TargetType="GroupBox">
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="BorderBrush" Value="#CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="FontSize" Value="11"/>
         </Style>
     </Window.Resources>
 
-    <Grid Margin="16">
+    <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="185"/>
+            <RowDefinition Height="160"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Margin="0,0,0,12" Background="#0F172A" Padding="14,8" CornerRadius="6">
+        <Border Grid.Row="0" Margin="0,0,0,10" Background="#0F172A" Padding="12,7" CornerRadius="6">
             <DockPanel LastChildFill="True">
-                <Image Name="imgAppIcon" Width="38" Height="38" Margin="0,0,12,0" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                <Image Name="imgAppIcon" Width="34" Height="34" Margin="0,0,10,0" VerticalAlignment="Center" DockPanel.Dock="Left"/>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Border Name="brdAdminBadge" Background="#16A34A" CornerRadius="4" Padding="8,4" Margin="0,0,8,0">
-                        <TextBlock Name="txtAdminBadge" Text="ADMINISTRATOR" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11"/>
+                    <Border Name="brdAdminBadge" Background="#16A34A" CornerRadius="4" Padding="7,3" Margin="0,0,8,0">
+                        <TextBlock Name="txtAdminBadge" Text="ADMINISTRATOR" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10"/>
                     </Border>
-                    <Button Name="btnElevateAdmin" Content="Uruchom jako Admin" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Visibility="Collapsed"/>
+                    <Button Name="btnElevateAdmin" Content="Uruchom jako Admin" Style="{StaticResource SecondaryButton}" Height="26" Padding="9,0" FontSize="10" Visibility="Collapsed"/>
                 </StackPanel>
 
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Toolbox IT" FontSize="20" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                        <TextBlock Name="txtAppVersion" Text="v1.4.1" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="8,3,0,0"/>
-                        <TextBlock Text="  |  Panel Automatyzacji i Zarzadzania Stacja Robocza" FontSize="13" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Toolbox IT" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <TextBlock Name="txtAppVersion" Text="v1.4.1" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="8,2,0,0"/>
+                        <TextBlock Text="  |  Panel Automatyzacji i Zarzadzania Stacja Robocza" FontSize="11" Foreground="#E2E8F0" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock Text="Zarzadzanie aplikacjami, wideo MKV/GIF, pobieranie YouTube oraz sanityzacja nosnikow BitLocker" FontSize="11" Foreground="#94A3B8"/>
+                    <TextBlock Text="Zarzadzanie aplikacjami, wideo MKV/GIF, pobieranie YouTube oraz sanityzacja nosnikow BitLocker" FontSize="10" Foreground="#94A3B8"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -7078,7 +7332,7 @@ $tabsXaml = $tabsXamlBuilder.ToString()
 $tabsXaml
         </TabControl>
 
-        <GroupBox Grid.Row="2" Header="Dziennik zdarzen i postepu" Background="#FFFFFF" Margin="0,10,0,0">
+        <GroupBox Grid.Row="2" Header="Dziennik zdarzen i postepu" Background="#FFFFFF" Margin="0,8,0,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
@@ -7086,12 +7340,12 @@ $tabsXaml
                 </Grid.RowDefinitions>
 
                 <TextBox Grid.Row="0" Name="txtConsole" Background="#0F172A" Foreground="#22C55E"
-                         FontFamily="Consolas" FontSize="12" IsReadOnly="True"
+                         FontFamily="Consolas" FontSize="11" IsReadOnly="True"
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                         TextWrapping="Wrap" Height="Auto" BorderThickness="0" Padding="8"/>
+                         TextWrapping="Wrap" Height="Auto" BorderThickness="0" Padding="6"/>
 
-                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                    <Button Name="btnClearLog" Content="Wyczysc dziennik" Style="{StaticResource SecondaryButton}" Height="24" Padding="12,0" FontSize="11"/>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5,0,0">
+                    <Button Name="btnClearLog" Content="Wyczysc dziennik" Style="{StaticResource SecondaryButton}" Height="22" Padding="10,0" FontSize="10"/>
                 </StackPanel>
             </Grid>
         </GroupBox>
