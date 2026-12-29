@@ -3020,6 +3020,7 @@ function Get-TabWinGetXaml {
                                     <CheckBox Name="chkApp5" Content="Google Drive (Google.GoogleDrive)" IsChecked="True" Tag="Google.GoogleDrive"/>
                                     <CheckBox Name="chkApp6" Content="Discord (Discord.Discord)" IsChecked="True" Tag="Discord.Discord"/>
                                     <CheckBox Name="chkAppEset" Content="ESET Security (ESET.Security)" ToolTip="ESET.Security" IsChecked="False" Tag="ESET.Security"/>
+                                    <CheckBox Name="chkAppNmap" Content="Nmap (Insecure.Nmap)" ToolTip="Insecure.Nmap" IsChecked="True" Tag="Insecure.Nmap"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Multimedia" Margin="0,0,8,0" Padding="8">
@@ -3034,6 +3035,7 @@ function Get-TabWinGetXaml {
                                     <CheckBox Name="chkApp2" Content="Bambu Studio" ToolTip="Bambulab.Bambustudio" IsChecked="True" Tag="Bambulab.Bambustudio"/>
                                     <CheckBox Name="chkAppCdi" Content="CrystalDiskInfo" ToolTip="CrystalDewWorld.CrystalDiskInfo" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskInfo"/>
                                     <CheckBox Name="chkAppCdm" Content="CrystalDiskMark" ToolTip="CrystalDewWorld.CrystalDiskMark" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskMark"/>
+                                    <CheckBox Name="chkAppVsCode" Content="Visual Studio Code" ToolTip="Microsoft.VisualStudioCode" IsChecked="True" Tag="Microsoft.VisualStudioCode"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Gry / Akcesoria" Margin="0" Padding="8">
