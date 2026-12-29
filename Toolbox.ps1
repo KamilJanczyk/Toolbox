@@ -70,7 +70,7 @@ $tabsXaml = $tabsXamlBuilder.ToString()
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Toolbox IT - Panel Narzedziowy" Height="890" Width="950" MinHeight="750" MinWidth="900"
+        Title="Toolbox IT - Panel Narzedziowy" Height="950" Width="1160" MinHeight="820" MinWidth="1020"
         WindowStartupLocation="CenterScreen" Background="#F1F5F9" AllowDrop="True">
     <Window.Resources>
         <Style TargetType="TabItem">
@@ -142,7 +142,7 @@ $tabsXaml = $tabsXamlBuilder.ToString()
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="210"/>
+            <RowDefinition Height="185"/>
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Margin="0,0,0,12" Background="#0F172A" Padding="14,8" CornerRadius="6">

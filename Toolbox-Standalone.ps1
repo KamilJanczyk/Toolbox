@@ -2963,21 +2963,41 @@ function Get-TabWinGetXaml {
 
                         <TextBlock Grid.Row="1" Text="Zaznacz aplikacje do instalacji lub aktualizacji:" FontWeight="SemiBold" Margin="0,0,0,6"/>
 
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="190">
-                            <StackPanel Name="spAppsList">
-                                <CheckBox Name="chkApp1" Content="K-Lite Codec Pack Full (CodecGuide.K-LiteCodecPack.Full)" IsChecked="True" Tag="CodecGuide.K-LiteCodecPack.Full"/>
-                                <CheckBox Name="chkApp2" Content="Bambu Studio (Bambulab.Bambustudio)" IsChecked="True" Tag="Bambulab.Bambustudio"/>
-                                <CheckBox Name="chkApp3" Content="Foobar2000 (PeterPawlowski.foobar2000)" IsChecked="True" Tag="PeterPawlowski.foobar2000"/>
-                                <CheckBox Name="chkApp4" Content="Brave Browser (Brave.Brave)" IsChecked="True" Tag="Brave.Brave"/>
-                                <CheckBox Name="chkApp5" Content="Google Drive (Google.GoogleDrive)" IsChecked="True" Tag="Google.GoogleDrive"/>
-                                <CheckBox Name="chkApp6" Content="Discord (Discord.Discord)" IsChecked="True" Tag="Discord.Discord"/>
-                                <CheckBox Name="chkApp7" Content="7-Zip (7zip.7zip)" IsChecked="True" Tag="7zip.7zip"/>
-                                <CheckBox Name="chkApp8" Content="Spotify (Spotify.Spotify)" IsChecked="True" Tag="Spotify.Spotify"/>
-                                <CheckBox Name="chkApp9" Content="Logi Options+ (Logitech.OptionsPlus)" IsChecked="True" Tag="Logitech.OptionsPlus"/>
-                                <CheckBox Name="chkApp10" Content="Logitech G HUB (Logitech.GHUB)" IsChecked="True" Tag="Logitech.GHUB"/>
-                                <CheckBox Name="chkAppSteam" Content="Steam (Valve.Steam)" IsChecked="True" Tag="Valve.Steam"/>
-                            </StackPanel>
-                        </ScrollViewer>
+                        <UniformGrid Grid.Row="2" Name="spAppsList" Columns="3" VerticalAlignment="Top">
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp1" Content="K-Lite Codec Pack Full&#10;(CodecGuide.K-LiteCodecPack.Full)" IsChecked="True" Tag="CodecGuide.K-LiteCodecPack.Full" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp2" Content="Bambu Studio&#10;(Bambulab.Bambustudio)" IsChecked="True" Tag="Bambulab.Bambustudio" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp3" Content="Foobar2000&#10;(PeterPawlowski.foobar2000)" IsChecked="True" Tag="PeterPawlowski.foobar2000" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp4" Content="Brave Browser&#10;(Brave.Brave)" IsChecked="True" Tag="Brave.Brave" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp5" Content="Google Drive&#10;(Google.GoogleDrive)" IsChecked="True" Tag="Google.GoogleDrive" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp6" Content="Discord&#10;(Discord.Discord)" IsChecked="True" Tag="Discord.Discord" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp7" Content="7-Zip&#10;(7zip.7zip)" IsChecked="True" Tag="7zip.7zip" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp8" Content="Spotify&#10;(Spotify.Spotify)" IsChecked="True" Tag="Spotify.Spotify" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp9" Content="Logi Options+&#10;(Logitech.OptionsPlus)" IsChecked="True" Tag="Logitech.OptionsPlus" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkApp10" Content="Logitech G HUB&#10;(Logitech.GHUB)" IsChecked="True" Tag="Logitech.GHUB" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
+                                <CheckBox Name="chkAppSteam" Content="Steam&#10;(Valve.Steam)" IsChecked="True" Tag="Valve.Steam" VerticalContentAlignment="Center"/>
+                            </Border>
+                        </UniformGrid>
 
                         <!-- Konfiguracja dedykowana: Dysk docelowy Steam -->
                         <Border Name="pnlSteamConfig" Grid.Row="3" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,8,0,0">
@@ -3034,57 +3054,55 @@ $btnBrowseSteamFolder = $window.FindName("btnBrowseSteamFolder")
 # LOGIKA: APLIKACJE WINGET (Opcja C)
 # ============================================================
 
-$btnSelectAllApps.Add_Click({
+function Get-AppCheckBoxes {
+    $list = [System.Collections.Generic.List[System.Windows.Controls.CheckBox]]::new()
     foreach ($child in $spAppsList.Children) {
-        if ($child -is [System.Windows.Controls.CheckBox]) { $child.IsChecked = $true }
+        if ($child -is [System.Windows.Controls.CheckBox]) {
+            [void]$list.Add($child)
+        } elseif ($child -is [System.Windows.Controls.Border] -and $child.Child -is [System.Windows.Controls.CheckBox]) {
+            [void]$list.Add($child.Child)
+        }
     }
+    return $list
+}
+
+$btnSelectAllApps.Add_Click({
+    foreach ($c in (Get-AppCheckBoxes)) { $c.IsChecked = $true }
 })
 
 $btnUnselectAllApps.Add_Click({
-    foreach ($child in $spAppsList.Children) {
-        if ($child -is [System.Windows.Controls.CheckBox]) { $child.IsChecked = $false }
-    }
+    foreach ($c in (Get-AppCheckBoxes)) { $c.IsChecked = $false }
 })
 
 $btnProfileAll.Add_Click({
-    foreach ($c in $spAppsList.Children) {
-        if ($c -is [System.Windows.Controls.CheckBox]) { $c.IsChecked = $true }
-    }
+    foreach ($c in (Get-AppCheckBoxes)) { $c.IsChecked = $true }
     Write-Log "Wybrano profil: Wszystkie aplikacje." "INFO"
 })
 
 $btnProfileBasic.Add_Click({
-    foreach ($c in $spAppsList.Children) {
-        if ($c -is [System.Windows.Controls.CheckBox]) {
-            $c.IsChecked = ($c.Tag -in @("7zip.7zip", "Brave.Brave", "Google.GoogleDrive", "Discord.Discord"))
-        }
+    foreach ($c in (Get-AppCheckBoxes)) {
+        $c.IsChecked = ($c.Tag -in @("7zip.7zip", "Brave.Brave", "Google.GoogleDrive", "Discord.Discord"))
     }
     Write-Log "Wybrano profil: Podstawowe aplikacje (7-Zip, Brave, Google Drive, Discord)." "INFO"
 })
 
 $btnProfileMedia.Add_Click({
-    foreach ($c in $spAppsList.Children) {
-        if ($c -is [System.Windows.Controls.CheckBox]) {
-            $c.IsChecked = ($c.Tag -in @("CodecGuide.K-LiteCodecPack.Full", "PeterPawlowski.foobar2000", "Spotify.Spotify"))
-        }
+    foreach ($c in (Get-AppCheckBoxes)) {
+        $c.IsChecked = ($c.Tag -in @("CodecGuide.K-LiteCodecPack.Full", "PeterPawlowski.foobar2000", "Spotify.Spotify"))
     }
     Write-Log "Wybrano profil: Multimedia i dzwiek (K-Lite Codec, Foobar2000, Spotify)." "INFO"
 })
 
 $btnProfile3D.Add_Click({
-    foreach ($c in $spAppsList.Children) {
-        if ($c -is [System.Windows.Controls.CheckBox]) {
-            $c.IsChecked = ($c.Tag -eq "Bambulab.Bambustudio")
-        }
+    foreach ($c in (Get-AppCheckBoxes)) {
+        $c.IsChecked = ($c.Tag -eq "Bambulab.Bambustudio")
     }
     Write-Log "Wybrano profil: Druk 3D (Bambu Studio)." "INFO"
 })
 
 $btnProfileGaming.Add_Click({
-    foreach ($c in $spAppsList.Children) {
-        if ($c -is [System.Windows.Controls.CheckBox]) {
-            $c.IsChecked = ($c.Tag -in @("Valve.Steam", "Logitech.GHUB", "Logitech.OptionsPlus", "Discord.Discord"))
-        }
+    foreach ($c in (Get-AppCheckBoxes)) {
+        $c.IsChecked = ($c.Tag -in @("Valve.Steam", "Logitech.GHUB", "Logitech.OptionsPlus", "Discord.Discord"))
     }
     Write-Log "Wybrano profil: Gry i Akcesoria (Steam, Logitech G HUB, Logi Options+, Discord)." "INFO"
 })
@@ -3121,18 +3139,16 @@ if ($chkAppSteam) {
 $btnCheckInstalled.Add_Click({
     Write-Log "Weryfikacja stanu instalacji aplikacji w systemie przez WinGet..." "INFO"
     $installed = winget list --accept-source-agreements 2>$null | Out-String
-    foreach ($c in $spAppsList.Children) {
-        if ($c -is [System.Windows.Controls.CheckBox]) {
-            $id = $c.Tag
-            if ($installed -match [regex]::Escape($id)) {
-                $c.Content = "[ZAINSTALOWANO] $id"
-                $c.Foreground = [System.Windows.Media.Brushes]::Green
-                Write-Log "Pakiet zainstalowany: $id" "OK"
-            } else {
-                $c.Content = "[BRAK] $id"
-                $c.Foreground = [System.Windows.Media.Brushes]::Black
-                Write-Log "Pakiet niezainstalowany: $id" "WARN"
-            }
+    foreach ($c in (Get-AppCheckBoxes)) {
+        $id = $c.Tag
+        if ($installed -match [regex]::Escape($id)) {
+            $c.Content = "[ZAINSTALOWANO]`n$id"
+            $c.Foreground = [System.Windows.Media.Brushes]::Green
+            Write-Log "Pakiet zainstalowany: $id" "OK"
+        } else {
+            $c.Content = "[BRAK]`n$id"
+            $c.Foreground = [System.Windows.Media.Brushes]::Black
+            Write-Log "Pakiet niezainstalowany: $id" "WARN"
         }
     }
     Write-Log "Weryfikacja pakietow zakonczona." "INFO"
@@ -3153,8 +3169,8 @@ $btnUpgradeAll.Add_Click({
 
 $btnInstallApps.Add_Click({
     $selectedApps = @()
-    foreach ($child in $spAppsList.Children) {
-        if ($child -is [System.Windows.Controls.CheckBox] -and $child.IsChecked) {
+    foreach ($child in (Get-AppCheckBoxes)) {
+        if ($child.IsChecked) {
             $selectedApps += $child.Tag
         }
     }
@@ -6186,7 +6202,7 @@ $tabsXaml = $tabsXamlBuilder.ToString()
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Toolbox IT - Panel Narzedziowy" Height="890" Width="950" MinHeight="750" MinWidth="900"
+        Title="Toolbox IT - Panel Narzedziowy" Height="950" Width="1160" MinHeight="820" MinWidth="1020"
         WindowStartupLocation="CenterScreen" Background="#F1F5F9" AllowDrop="True">
     <Window.Resources>
         <Style TargetType="TabItem">
@@ -6258,7 +6274,7 @@ $tabsXaml = $tabsXamlBuilder.ToString()
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="210"/>
+            <RowDefinition Height="185"/>
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Margin="0,0,0,12" Background="#0F172A" Padding="14,8" CornerRadius="6">
