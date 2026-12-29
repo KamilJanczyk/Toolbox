@@ -3009,40 +3009,34 @@ function Get-TabWinGetXaml {
 
                         <TextBlock Grid.Row="1" Text="Zaznacz aplikacje do instalacji lub aktualizacji:" FontWeight="SemiBold" Margin="0,0,0,6"/>
 
-                        <UniformGrid Grid.Row="2" Name="spAppsList" Columns="3" VerticalAlignment="Top">
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp1" Content="K-Lite Codec Pack Full&#10;(CodecGuide.K-LiteCodecPack.Full)" IsChecked="True" Tag="CodecGuide.K-LiteCodecPack.Full" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp2" Content="Bambu Studio&#10;(Bambulab.Bambustudio)" IsChecked="True" Tag="Bambulab.Bambustudio" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp3" Content="Foobar2000&#10;(PeterPawlowski.foobar2000)" IsChecked="True" Tag="PeterPawlowski.foobar2000" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp4" Content="Brave Browser&#10;(Brave.Brave)" IsChecked="True" Tag="Brave.Brave" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp5" Content="Google Drive&#10;(Google.GoogleDrive)" IsChecked="True" Tag="Google.GoogleDrive" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp6" Content="Discord&#10;(Discord.Discord)" IsChecked="True" Tag="Discord.Discord" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp7" Content="7-Zip&#10;(7zip.7zip)" IsChecked="True" Tag="7zip.7zip" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp8" Content="Spotify&#10;(Spotify.Spotify)" IsChecked="True" Tag="Spotify.Spotify" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp9" Content="Logi Options+&#10;(Logitech.OptionsPlus)" IsChecked="True" Tag="Logitech.OptionsPlus" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkApp10" Content="Logitech G HUB&#10;(Logitech.GHUB)" IsChecked="True" Tag="Logitech.GHUB" VerticalContentAlignment="Center"/>
-                            </Border>
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="4">
-                                <CheckBox Name="chkAppSteam" Content="Steam&#10;(Valve.Steam)" IsChecked="True" Tag="Valve.Steam" VerticalContentAlignment="Center"/>
-                            </Border>
+                        <UniformGrid Grid.Row="2" Name="spAppsList" Columns="4" VerticalAlignment="Top">
+                            <GroupBox Header="Podstawowe" Margin="0,0,8,0" Padding="8">
+                                <StackPanel>
+                                    <CheckBox Name="chkApp7" Content="7-Zip (7zip.7zip)" IsChecked="True" Tag="7zip.7zip"/>
+                                    <CheckBox Name="chkApp4" Content="Brave Browser (Brave.Brave)" IsChecked="True" Tag="Brave.Brave"/>
+                                    <CheckBox Name="chkApp5" Content="Google Drive (Google.GoogleDrive)" IsChecked="True" Tag="Google.GoogleDrive"/>
+                                    <CheckBox Name="chkApp6" Content="Discord (Discord.Discord)" IsChecked="True" Tag="Discord.Discord"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Multimedia" Margin="0,0,8,0" Padding="8">
+                                <StackPanel>
+                                    <CheckBox Name="chkApp1" Content="K-Lite Codec Pack Full" ToolTip="CodecGuide.K-LiteCodecPack.Full" IsChecked="True" Tag="CodecGuide.K-LiteCodecPack.Full"/>
+                                    <CheckBox Name="chkApp3" Content="Foobar2000" ToolTip="PeterPawlowski.foobar2000" IsChecked="True" Tag="PeterPawlowski.foobar2000"/>
+                                    <CheckBox Name="chkApp8" Content="Spotify (Spotify.Spotify)" IsChecked="True" Tag="Spotify.Spotify"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Druk 3D" Margin="0,0,8,0" Padding="8">
+                                <StackPanel>
+                                    <CheckBox Name="chkApp2" Content="Bambu Studio" ToolTip="Bambulab.Bambustudio" IsChecked="True" Tag="Bambulab.Bambustudio"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Gry / Akcesoria" Margin="0" Padding="8">
+                                <StackPanel>
+                                    <CheckBox Name="chkAppSteam" Content="Steam (Valve.Steam)" IsChecked="True" Tag="Valve.Steam"/>
+                                    <CheckBox Name="chkApp10" Content="Logitech G HUB" ToolTip="Logitech.GHUB" IsChecked="True" Tag="Logitech.GHUB"/>
+                                    <CheckBox Name="chkApp9" Content="Logi Options+" ToolTip="Logitech.OptionsPlus" IsChecked="True" Tag="Logitech.OptionsPlus"/>
+                                </StackPanel>
+                            </GroupBox>
                         </UniformGrid>
 
                         <!-- Konfiguracja dedykowana: Dysk docelowy Steam -->
@@ -3107,6 +3101,10 @@ function Get-AppCheckBoxes {
             [void]$list.Add($child)
         } elseif ($child -is [System.Windows.Controls.Border] -and $child.Child -is [System.Windows.Controls.CheckBox]) {
             [void]$list.Add($child.Child)
+        } elseif ($child -is [System.Windows.Controls.GroupBox] -and $child.Content -is [System.Windows.Controls.Panel]) {
+            foreach ($sub in $child.Content.Children) {
+                if ($sub -is [System.Windows.Controls.CheckBox]) { [void]$list.Add($sub) }
+            }
         }
     }
     return $list
@@ -6929,7 +6927,7 @@ $window.Add_DragOver({
 # Inicjalizacja kazdej zakladki w odizolowanym bloku
 foreach ($tm in $loadedTabs) {
     try {
-        & $tm.Init
+        . $tm.Init
     } catch {
         Write-Log "Blad inicjalizacji modulu $($tm.File): $($_.Exception.Message)" "ERROR"
     }

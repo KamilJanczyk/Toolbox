@@ -304,7 +304,7 @@ $window.Add_DragOver({
 # Inicjalizacja kazdej zakladki w odizolowanym bloku
 foreach ($tm in $loadedTabs) {
     try {
-        & $tm.Init
+        . $tm.Init
     } catch {
         Write-Log "Blad inicjalizacji modulu $($tm.File): $($_.Exception.Message)" "ERROR"
     }
