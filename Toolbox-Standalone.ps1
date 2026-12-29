@@ -6273,16 +6273,18 @@ function Get-TabNmapXaml {
                             <GroupBox Grid.Column="0" Header="Profil i wydajnosc" Margin="0">
                                 <StackPanel>
                                     <TextBlock Text="Profil skanowania:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                    <ComboBox Name="cmbNmapProfile" SelectedIndex="2" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
-                                        <ComboBoxItem Content="Ping Sweep - odkrywanie aktywnych hostow (-sn)"/>
-                                        <ComboBoxItem Content="Szybki skan Top 100 portow (-F)"/>
-                                        <ComboBoxItem Content="Standardowy skan TCP Connect (-sT)"/>
-                                        <ComboBoxItem Content="SYN Stealth Scan (-sS, wymaga Admin/Npcap)"/>
-                                        <ComboBoxItem Content="Wykrywanie uslug i wersji (-sV)"/>
-                                        <ComboBoxItem Content="Wykrywanie systemu OS + Traceroute (-O --traceroute)"/>
-                                        <ComboBoxItem Content="Pelny skan wszystkich portow 1-65535 (-p-)"/>
-                                        <ComboBoxItem Content="Audyt podatnosci NSE (--script vuln,safe -sV)"/>
-                                        <ComboBoxItem Content="Skan UDP Top 50 portow (-sU --top-ports 50)"/>
+                                    <ComboBox Name="cmbNmapProfile" SelectedIndex="1" Height="30" Background="#FFFFFF" Foreground="#0F172A" FontSize="12" BorderBrush="#94A3B8" Margin="0,0,0,8">
+                                        <ComboBoxItem Content="PowerShell Native - Odkrywanie hostow (bez instalacji Nmap)"/>
+                                        <ComboBoxItem Content="PowerShell Native - Skan portow TCP (bez instalacji Nmap)"/>
+                                        <ComboBoxItem Content="Nmap: Ping Sweep - odkrywanie aktywnych hostow (-sn)"/>
+                                        <ComboBoxItem Content="Nmap: Szybki skan Top 100 portow (-F)"/>
+                                        <ComboBoxItem Content="Nmap: Standardowy skan TCP Connect (-sT)"/>
+                                        <ComboBoxItem Content="Nmap: SYN Stealth Scan (-sS, wymaga Admin/Npcap)"/>
+                                        <ComboBoxItem Content="Nmap: Wykrywanie uslug i wersji (-sV)"/>
+                                        <ComboBoxItem Content="Nmap: Wykrywanie systemu OS + Traceroute (-O --traceroute)"/>
+                                        <ComboBoxItem Content="Nmap: Pelny skan wszystkich portow 1-65535 (-p-)"/>
+                                        <ComboBoxItem Content="Nmap: Audyt podatnosci NSE (--script vuln,safe -sV)"/>
+                                        <ComboBoxItem Content="Nmap: Skan UDP Top 50 portow (-sU --top-ports 50)"/>
                                     </ComboBox>
 
                                     <Grid>
@@ -6419,15 +6421,15 @@ function Initialize-TabNmap {
         $args = [System.Collections.Generic.List[string]]::new()
         $profileIdx = $cmbNmapProfile.SelectedIndex
         switch ($profileIdx) {
-            0 { [void]$args.Add("-sn") }
-            1 { [void]$args.Add("-F") }
-            2 { [void]$args.Add("-sT") }
-            3 { [void]$args.Add("-sS") }
-            4 { [void]$args.Add("-sV"); [void]$args.Add("--version-intensity"); [void]$args.Add("5") }
-            5 { [void]$args.Add("-O"); [void]$args.Add("--traceroute") }
-            6 { [void]$args.Add("-p-") }
-            7 { [void]$args.Add("--script"); [void]$args.Add("vuln,safe"); [void]$args.Add("-sV") }
-            8 { [void]$args.Add("-sU"); [void]$args.Add("--top-ports"); [void]$args.Add("50") }
+            2 { [void]$args.Add("-sn") }
+            3 { [void]$args.Add("-F") }
+            4 { [void]$args.Add("-sT") }
+            5 { [void]$args.Add("-sS") }
+            6 { [void]$args.Add("-sV"); [void]$args.Add("--version-intensity"); [void]$args.Add("5") }
+            7 { [void]$args.Add("-O"); [void]$args.Add("--traceroute") }
+            8 { [void]$args.Add("-p-") }
+            9 { [void]$args.Add("--script"); [void]$args.Add("vuln,safe"); [void]$args.Add("-sV") }
+            10 { [void]$args.Add("-sU"); [void]$args.Add("--top-ports"); [void]$args.Add("50") }
         }
 
         if ($cmbNmapTiming.Text -match '^(T[1-5])') {
@@ -6479,8 +6481,217 @@ function Initialize-TabNmap {
     }
 
     function Update-NmapPreview {
+        if ($cmbNmapProfile.SelectedIndex -in @(0, 1)) {
+            $modeLabel = if ($cmbNmapProfile.SelectedIndex -eq 0) { "PingSweep" } else { "TcpScan" }
+            $pInfo = if ($txtNmapPorts.Text.Trim()) { " -Ports $($txtNmapPorts.Text.Trim())" } else { "" }
+            $txtNmapCmdPreview.Text = "[PowerShell Native $modeLabel] Target: $($txtNmapTarget.Text.Trim())$pInfo"
+            return
+        }
         $previewArgs = Build-NmapArguments
         $txtNmapCmdPreview.Text = "nmap " + ($previewArgs -join " ")
+    }
+
+    function Expand-NativeTargets {
+        param([string]$TargetExpr, [string]$ExcludeExpr)
+        $exclSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        if (-not [string]::IsNullOrWhiteSpace($ExcludeExpr)) {
+            foreach ($e in ($ExcludeExpr -split '[,\s]+')) {
+                if (-not [string]::IsNullOrWhiteSpace($e)) { [void]$exclSet.Add($e.Trim()) }
+            }
+        }
+        $hosts = [System.Collections.Generic.List[string]]::new()
+        foreach ($tok in ($TargetExpr -split '[,\s]+')) {
+            $t = $tok.Trim()
+            if ([string]::IsNullOrWhiteSpace($t)) { continue }
+            if ($t -match '^(\d+\.\d+\.\d+\.\d+)/(\d+)$') {
+                $baseIp = $matches[1]
+                $prefix = [int]$matches[2]
+                if ($prefix -lt 22) { $prefix = 22 }
+                $bytes = [System.Net.IPAddress]::Parse($baseIp).GetAddressBytes()
+                $ipInt = ([uint32]$bytes[0] -shl 24) -bor ([uint32]$bytes[1] -shl 16) -bor ([uint32]$bytes[2] -shl 8) -bor [uint32]$bytes[3]
+                $mask = if ($prefix -eq 0) { [uint32]0 } else { [uint32]::MaxValue -shl (32 - $prefix) }
+                $net = $ipInt -band $mask
+                $bcast = $net -bor (-bnot $mask)
+                for ($cur = $net + 1; $cur -lt $bcast; $cur++) {
+                    $ipOut = "{0}.{1}.{2}.{3}" -f (($cur -shr 24) -band 0xFF), (($cur -shr 16) -band 0xFF), (($cur -shr 8) -band 0xFF), ($cur -band 0xFF)
+                    if (-not $exclSet.Contains($ipOut)) { [void]$hosts.Add($ipOut) }
+                }
+            } elseif ($t -match '^(\d+\.\d+\.\d+\.)(\d+)-(\d+)$') {
+                $pfx = $matches[1]; $s = [int]$matches[2]; $e = [int]$matches[3]
+                for ($i = $s; $i -le $e; $i++) {
+                    $ipOut = "$pfx$i"
+                    if (-not $exclSet.Contains($ipOut)) { [void]$hosts.Add($ipOut) }
+                }
+            } else {
+                if (-not $exclSet.Contains($t)) { [void]$hosts.Add($t) }
+            }
+        }
+        return $hosts
+    }
+
+    function Expand-NativePorts {
+        param([string]$PortExpr)
+        if ([string]::IsNullOrWhiteSpace($PortExpr)) {
+            return @(21,22,23,25,53,80,110,135,139,143,443,445,587,993,995,1433,1521,3306,3389,5432,5900,5985,5986,6379,8000,8080,8443,9000,9090,27017)
+        }
+        $ports = [System.Collections.Generic.List[int]]::new()
+        foreach ($part in ($PortExpr -split ',')) {
+            $p = $part.Trim()
+            if ($p -match '^(\d+)-(\d+)$') {
+                $a = [int]$matches[1]; $b = [int]$matches[2]
+                if ($b -gt 65535) { $b = 65535 }
+                for ($x = $a; $x -le $b; $x++) { [void]$ports.Add($x) }
+            } elseif ($p -match '^\d+$') {
+                $v = [int]$p
+                if ($v -ge 1 -and $v -le 65535) { [void]$ports.Add($v) }
+            }
+        }
+        return $ports
+    }
+
+    function Invoke-NativeNetworkScan {
+        param([string]$TargetExpr, [string]$ExcludeExpr, [string]$PortExpr, [bool]$ScanPorts, [bool]$SkipPing, [bool]$ResolveDns)
+
+        $hosts = Expand-NativeTargets -TargetExpr $TargetExpr -ExcludeExpr $ExcludeExpr
+        if ($hosts.Count -eq 0) {
+            Write-Log "Brak poprawnych celow do skanowania." "WARN"
+            return
+        }
+        $ports = if ($ScanPorts) { Expand-NativePorts -PortExpr $PortExpr } else { @() }
+        $svcMap = @{
+            21='ftp'; 22='ssh'; 23='telnet'; 25='smtp'; 53='dns'; 80='http'; 110='pop3'; 135='msrpc';
+            139='netbios-ssn'; 143='imap'; 443='https'; 445='microsoft-ds'; 587='smtp'; 993='imaps';
+            995='pop3s'; 1433='mssql'; 1521='oracle'; 3306='mysql'; 3389='rdp'; 5432='postgresql';
+            5900='vnc'; 5985='winrm-http'; 5986='winrm-https'; 6379='redis'; 8000='http-alt';
+            8080='http-proxy'; 8443='https-alt'; 9000='http-alt'; 9090='http-alt'; 27017='mongodb'
+        }
+
+        $txtNmapOutput.AppendText("=== PowerShell Native Scanner (bez instalacji Nmap) ===`r`n")
+        $txtNmapOutput.AppendText("Cel: $TargetExpr ($($hosts.Count) hostow) | Tryb: $(if ($ScanPorts) {"TCP ($($ports.Count) portow)"} else {'Ping Sweep'})`r`n`r`n")
+
+        $arpTable = @{}
+        try {
+            Get-NetNeighbor -AddressFamily IPv4 -ErrorAction SilentlyContinue | ForEach-Object {
+                if ($_.LinkLayerAddress -and $_.LinkLayerAddress -ne '00-00-00-00-00-00') {
+                    $arpTable[$_.IPAddress] = $_.LinkLayerAddress
+                }
+            }
+        } catch {}
+
+        $pool = [RunspaceFactory]::CreateRunspacePool(1, 64)
+        $pool.Open()
+        $pingScript = {
+            param($ip, $skipPing)
+            if ($skipPing) { return [PSCustomObject]@{ IP = $ip; Up = $true; Latency = "-" } }
+            $p = New-Object System.Net.NetworkInformation.Ping
+            try {
+                $r = $p.Send($ip, 450)
+                return [PSCustomObject]@{ IP = $ip; Up = ($r.Status -eq 'Success'); Latency = "$($r.RoundtripTime)ms" }
+            } catch {
+                return [PSCustomObject]@{ IP = $ip; Up = $false; Latency = "" }
+            } finally { $p.Dispose() }
+        }
+
+        $jobs = [System.Collections.Generic.List[object]]::new()
+        foreach ($h in $hosts) {
+            $ps = [PowerShell]::Create()
+            $ps.RunspacePool = $pool
+            [void]$ps.AddScript($pingScript).AddArgument($h).AddArgument($SkipPing)
+            [void]$jobs.Add([PSCustomObject]@{ PS = $ps; Handle = $ps.BeginInvoke() })
+        }
+
+        $upHosts = [System.Collections.Generic.List[object]]::new()
+        $done = 0
+        foreach ($j in $jobs) {
+            if ($script:nmapStopRequested) { break }
+            $res = $j.PS.EndInvoke($j.Handle) | Select-Object -First 1
+            $j.PS.Dispose()
+            $done++
+            if ($res -and $res.Up) { [void]$upHosts.Add($res) }
+            $pct = if ($ScanPorts) { [Math]::Round(($done / $hosts.Count) * 40, 1) } else { [Math]::Round(($done / $hosts.Count) * 100, 1) }
+            $pbNmapProgress.Value = $pct
+            $lblNmapStatus.Text = "Hosty: $done/$($hosts.Count) ($pct%)"
+            if ($done % 16 -eq 0) {
+                $window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+            }
+        }
+
+        if ($script:nmapStopRequested) {
+            $pool.Close(); $pool.Dispose()
+            $lblNmapStatus.Text = "Zatrzymano"
+            Write-Log "Skanowanie zatrzymane przez uzytkownika." "WARN"
+            return
+        }
+
+        $totalOpen = 0
+        $portScript = {
+            param($ip, $port)
+            $tc = New-Object System.Net.Sockets.TcpClient
+            try {
+                $ar = $tc.BeginConnect($ip, $port, $null, $null)
+                $ok = $ar.AsyncWaitHandle.WaitOne(300, $false)
+                if ($ok -and $tc.Connected) {
+                    $tc.EndConnect($ar)
+                    return $port
+                }
+            } catch {} finally { $tc.Close() }
+            return $null
+        }
+
+        $hostIdx = 0
+        foreach ($uh in $upHosts) {
+            if ($script:nmapStopRequested) { break }
+            $hostIdx++
+            $macStr = if ($arpTable.ContainsKey($uh.IP)) { " | MAC: $($arpTable[$uh.IP])" } else { "" }
+            $dnsStr = ""
+            if ($ResolveDns) {
+                try {
+                    $dnsName = ([System.Net.Dns]::GetHostEntry($uh.IP)).HostName
+                    if ($dnsName -and $dnsName -ne $uh.IP) { $dnsStr = " ($dnsName)" }
+                } catch {}
+            }
+            $txtNmapOutput.AppendText("[+] Host aktywny: $($uh.IP)$dnsStr | Ping: $($uh.Latency)$macStr`r`n")
+
+            if ($ScanPorts -and $ports.Count -gt 0) {
+                $pJobs = [System.Collections.Generic.List[object]]::new()
+                foreach ($pt in $ports) {
+                    $ps2 = [PowerShell]::Create()
+                    $ps2.RunspacePool = $pool
+                    [void]$ps2.AddScript($portScript).AddArgument($uh.IP).AddArgument($pt)
+                    [void]$pJobs.Add([PSCustomObject]@{ PS = $ps2; Handle = $ps2.BeginInvoke() })
+                }
+                $openList = [System.Collections.Generic.List[int]]::new()
+                foreach ($pj in $pJobs) {
+                    $rPort = $pj.PS.EndInvoke($pj.Handle)
+                    $pj.PS.Dispose()
+                    foreach ($item in $rPort) {
+                        if ($null -ne $item) { [void]$openList.Add([int]$item) }
+                    }
+                }
+                $openSorted = $openList | Sort-Object
+                if ($openSorted.Count -gt 0) {
+                    foreach ($op in $openSorted) {
+                        $svc = if ($svcMap.ContainsKey($op)) { $svcMap[$op] } else { "unknown" }
+                        $txtNmapOutput.AppendText("    $op/tcp   open   $svc`r`n")
+                        $totalOpen++
+                    }
+                } else {
+                    $txtNmapOutput.AppendText("    (brak otwartych portow z wybranej puli)`r`n")
+                }
+                $pct = 40 + [Math]::Round(($hostIdx / [Math]::Max(1, $upHosts.Count)) * 60, 1)
+                $pbNmapProgress.Value = $pct
+                $lblNmapStatus.Text = "Porty: $hostIdx/$($upHosts.Count) ($pct%)"
+            }
+            $txtNmapOutput.ScrollToEnd()
+            $window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+        }
+
+        $pool.Close(); $pool.Dispose()
+        $pbNmapProgress.Value = 100
+        $lblNmapStatus.Text = "Zakonczono (100%)"
+        $txtNmapOutput.AppendText("`r`n=== Podsumowanie: aktywnych hostow $($upHosts.Count) / $($hosts.Count), otwartych portow TCP: $totalOpen ===`r`n")
+        $txtNmapOutput.ScrollToEnd()
+        Write-Log "PowerShell Native Scan zakonczony. Aktywnych hostow: $($upHosts.Count), otwartych portow: $totalOpen." "OK"
     }
 
     $detectedCidr = Get-LocalSubnetCidr
@@ -6558,10 +6769,35 @@ function Initialize-TabNmap {
             }
         }
 
+        $script:nmapStopRequested = $false
+        $txtNmapOutput.Clear()
+        $pbNmapProgress.Value = 0
+
+        if ($cmbNmapProfile.SelectedIndex -in @(0, 1)) {
+            $btnNmapStart.IsEnabled = $false
+            $btnNmapStop.IsEnabled = $true
+            $lblNmapStatus.Text = "Skanowanie PowerShell..."
+            try {
+                Invoke-NativeNetworkScan -TargetExpr $targetRaw `
+                                         -ExcludeExpr $txtNmapExclude.Text.Trim() `
+                                         -PortExpr $txtNmapPorts.Text.Trim() `
+                                         -ScanPorts ($cmbNmapProfile.SelectedIndex -eq 1) `
+                                         -SkipPing ([bool]$chkNmapSkipPing.IsChecked) `
+                                         -ResolveDns (-not [bool]$chkNmapNoDns.IsChecked)
+            } catch {
+                Write-Log "Blad skanera PowerShell: $($_.Exception.Message)" "ERROR"
+                $lblNmapStatus.Text = "Blad"
+            } finally {
+                $btnNmapStart.IsEnabled = $true
+                $btnNmapStop.IsEnabled = $false
+            }
+            return
+        }
+
         $nmapExe = Ensure-Nmap -LogCallback ${function:Write-Log}
         if (-not $nmapExe) { return }
 
-        if (($cmbNmapProfile.SelectedIndex -in @(3, 5, 8)) -and -not (Test-IsAdmin)) {
+        if (($cmbNmapProfile.SelectedIndex -in @(5, 7, 10)) -and -not (Test-IsAdmin)) {
             Write-Log "Wybrany tryb Nmap (-sS / -O / -sU) wymaga uprawnien Administratora oraz sterownika Npcap." "WARN"
         }
 
@@ -6569,12 +6805,9 @@ function Initialize-TabNmap {
         $script:nmapLastXmlPath = $xmlPath
         $nmapArgs = Build-NmapArguments -XmlOutPath $xmlPath
 
-        $txtNmapOutput.Clear()
-        $pbNmapProgress.Value = 0
         $lblNmapStatus.Text = "Skanowanie w toku..."
         $btnNmapStart.IsEnabled = $false
         $btnNmapStop.IsEnabled = $true
-        $script:nmapStopRequested = $false
 
         Write-Log "Uruchamianie Nmap: nmap $($nmapArgs -join ' ')" "INFO"
 
