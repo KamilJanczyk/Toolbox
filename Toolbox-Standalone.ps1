@@ -4,9 +4,6 @@
     Uruchamianie zdalne: irm 'https://raw.githubusercontent.com/KamilJanczyk/Toolbox/main/Toolbox-Standalone.ps1' | iex
 #>
 
-[CmdletBinding()]
-param()
-
 $script:ToolboxWorkDir = if ($PSScriptRoot) { $PSScriptRoot } else { Join-Path $env:TEMP "Toolbox" }
 if (-not (Test-Path $script:ToolboxWorkDir)) { New-Item -ItemType Directory -Path $script:ToolboxWorkDir -Force | Out-Null }
 $script:ToolboxVersion = "1.4.1"
