@@ -499,12 +499,12 @@ function Convert-MediaToMkv {
         if ($LogCallback) { & $LogCallback $msg $type } else { Write-Host "[$type] $msg" }
     }
 
-    if (-not (Test-Path $InputPath -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath $InputPath -PathType Leaf)) {
         & $log "Plik wejsciowy nie istnieje: $InputPath" "ERROR"
         return $false
     }
 
-    $file = Get-Item $InputPath
+    $file = Get-Item -LiteralPath $InputPath
     if ($file.Extension.ToLower() -eq ".mkv") {
         & $log "Plik juz posiada format MKV: $($file.Name)" "WARN"
         return $true
@@ -514,7 +514,7 @@ function Convert-MediaToMkv {
         $OutputPath = Join-Path $file.DirectoryName ("$($file.BaseName).mkv")
     }
 
-    if (Test-Path $OutputPath) {
+    if (Test-Path -LiteralPath $OutputPath) {
         & $log "Plik wyjsciowy juz istnieje: $OutputPath" "WARN"
         return $false
     }
@@ -555,6 +555,7 @@ function Convert-MediaToMkv {
 
     $mapArgs = @()
     $hasMpeg4Video = $false
+    $hasMovTextSub = $false
 
     if ($streamData -and $streamData.streams) {
         foreach ($s in $streamData.streams) {
@@ -563,6 +564,9 @@ function Convert-MediaToMkv {
                     $mapArgs += @('-map', "0:$($s.index)")
                     if ($s.codec_type -eq 'video' -and ($s.codec_name -match 'mpeg4|xvid|msmpeg4|divx')) {
                         $hasMpeg4Video = $true
+                    }
+                    if ($s.codec_type -eq 'subtitle' -and $s.codec_name -eq 'mov_text') {
+                        $hasMovTextSub = $true
                     }
                 }
             }
@@ -576,7 +580,7 @@ function Convert-MediaToMkv {
     $qInput = "`"$($file.FullName)`""
     $qOutput = "`"$OutputPath`""
     $inputArgs = @('-fflags', '+genpts', '-avoid_negative_ts', 'make_zero', '-i', $qInput)
-    $subArgs = @('-c:s', 'copy')
+    $subArgs = if ($hasMovTextSub) { @('-c:s', 'srt') } else { @('-c:s', 'copy') }
     $converted = $false
     $errLogPath = Join-Path $env:TEMP "ffmpeg_mkv_$([Guid]::NewGuid().ToString('N')).log"
 
@@ -590,7 +594,7 @@ function Convert-MediaToMkv {
             } else {
                 $arg
             }
-            if ($trimmed -match '[\s"]') {
+            if ($trimmed -match '[\s"&^()]') {
                 $clean = $trimmed -replace '"', '\"'
                 $quotedList += "`"$clean`""
             } else {
@@ -599,13 +603,17 @@ function Convert-MediaToMkv {
         }
 
         $psi = New-Object System.Diagnostics.ProcessStartInfo
-        $psi.FileName = "cmd.exe"
-        $psi.Arguments = "/c ""`"$ffmpeg`" -progress pipe:1 -nostats $($quotedList -join ' ') 2>`"$targetErrLog`"`""
+        $psi.FileName = $ffmpeg
+        $psi.Arguments = "-progress pipe:1 -nostats $($quotedList -join ' ')"
         $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+        $psi.StandardErrorEncoding = [System.Text.Encoding]::UTF8
         $psi.UseShellExecute = $false
         $psi.CreateNoWindow = $true
 
         $proc = [System.Diagnostics.Process]::Start($psi)
+        $errTask = $proc.StandardError.ReadToEndAsync()
         $currentFps = ""
         $currentSpeed = ""
         $lastPct = -1.0
@@ -643,30 +651,34 @@ function Convert-MediaToMkv {
             }
         }
         $proc.WaitForExit()
+        $errText = $errTask.GetAwaiter().GetResult()
+        if ($errText) {
+            Set-Content -Path $targetErrLog -Value $errText -Encoding UTF8 -ErrorAction SilentlyContinue
+        }
         return $proc.ExitCode
     }
 
     # Proba 1: tryb bezstratny (copy)
     if ($CodecChoice -match "copy") {
         & $log "Tryb 1: bezstratna kopia strumieni (copy)..." "INFO"
-        $bsfArgs = if ($hasMpeg4Video -or $file.Extension.ToLower() -eq '.avi') { @('-bsf:v', 'mpeg4_unpack_bframes') } else { @() }
+        $bsfArgs = if ($hasMpeg4Video) { @('-bsf:v', 'mpeg4_unpack_bframes') } else { @() }
         $copyArgs = $inputArgs + $mapArgs + @('-c', 'copy') + $bsfArgs + $subArgs + @('-y', $qOutput, '-loglevel', 'error')
 
         $ec1 = & $runFfmpegWithProgress $copyArgs $errLogPath
-        if ($ec1 -eq 0 -and (Test-Path $OutputPath) -and (Get-Item $OutputPath).Length -gt 0) {
+        if ($ec1 -eq 0 -and (Test-Path -LiteralPath $OutputPath) -and (Get-Item -LiteralPath $OutputPath).Length -gt 0) {
             $converted = $true
         } else {
-            if (Test-Path $OutputPath) { Remove-Item $OutputPath -Force -ErrorAction SilentlyContinue }
+            if (Test-Path -LiteralPath $OutputPath) { Remove-Item -LiteralPath $OutputPath -Force -ErrorAction SilentlyContinue }
             & $log "Tryb 1 (kopia bezstratna) nie powiodl sie. Uruchamianie Proby 2 (wideo copy, audio -> AAC)..." "WARN"
 
             # Proba 2: wideo copy, audio transkodowane do AAC (dla niekompatybilnych znacznikow audio w AVI/MKV)
             $copyVideoArgs = $inputArgs + $mapArgs + @('-c:v', 'copy') + $bsfArgs + @('-c:a', 'aac', '-b:a', '256k') + $subArgs + @('-y', $qOutput, '-loglevel', 'error')
             $ec2 = & $runFfmpegWithProgress $copyVideoArgs $errLogPath
-            if ($ec2 -eq 0 -and (Test-Path $OutputPath) -and (Get-Item $OutputPath).Length -gt 0) {
+            if ($ec2 -eq 0 -and (Test-Path -LiteralPath $OutputPath) -and (Get-Item -LiteralPath $OutputPath).Length -gt 0) {
                 $converted = $true
                 & $log "Proba 2 powiodla sie: wideo zachowane bezstratnie (copy), audio zoptymalizowane do AAC (256 kbps)." "OK"
             } else {
-                if (Test-Path $OutputPath) { Remove-Item $OutputPath -Force -ErrorAction SilentlyContinue }
+                if (Test-Path -LiteralPath $OutputPath) { Remove-Item -LiteralPath $OutputPath -Force -ErrorAction SilentlyContinue }
                 & $log "Tryb 2 nie powiodl sie. Uruchamianie Proby 3 (pelne transkodowanie H.264 w jakosci wizualnie bezstratnej CRF 18 + AAC)..." "WARN"
 
                 # Proba 3: pelne transkodowanie H.264 (CRF 18 / najwyzsza jakosc) + AAC
@@ -684,7 +696,7 @@ function Convert-MediaToMkv {
                 $fixInputArgs = @('-fflags', '+genpts', '-avoid_negative_ts', 'make_zero', '-i', $qInput)
                 $fallbackArgs = $fixInputArgs + $mapArgs + $encVideoArgs + $subArgs + @('-y', $qOutput, '-loglevel', 'error')
                 $ec3 = & $runFfmpegWithProgress $fallbackArgs $errLogPath
-                if ($ec3 -eq 0 -and (Test-Path $OutputPath) -and (Get-Item $OutputPath).Length -gt 0) {
+                if ($ec3 -eq 0 -and (Test-Path -LiteralPath $OutputPath) -and (Get-Item -LiteralPath $OutputPath).Length -gt 0) {
                     $converted = $true
                     & $log "Proba 3 powiodla sie: film zostal przekonwertowany do H.264 (CRF 18 - jakosc bezstratna)." "OK"
                 } else {
@@ -713,17 +725,19 @@ function Convert-MediaToMkv {
         # Krok 1: Wideo plynne (CFR), bezstratna kopia audio (-c:a copy)
         $fullArgs = $inputArgs + $mapArgs + $encVideoArgs + @('-c:a', 'copy') + $subArgs + @('-y', $qOutput, '-loglevel', 'error')
         $ec1 = & $runFfmpegWithProgress $fullArgs $errLogPath
-        if ($ec1 -eq 0 -and (Test-Path $OutputPath) -and (Get-Item $OutputPath).Length -gt 0) {
+        if ($ec1 -eq 0 -and (Test-Path -LiteralPath $OutputPath) -and (Get-Item -LiteralPath $OutputPath).Length -gt 0) {
             $converted = $true
         } else {
-            if (Test-Path $OutputPath) { Remove-Item $OutputPath -Force -ErrorAction SilentlyContinue }
-            & $log "Tryb z kopia audio lub enkoder $activeEncoder zwrocil blad. Uruchamianie uniwersalnego fallbacku CPU (libx264 CFR + AAC)..." "WARN"
+            if (Test-Path -LiteralPath $OutputPath) { Remove-Item -LiteralPath $OutputPath -Force -ErrorAction SilentlyContinue }
+            $cpuCodec = if ($CodecChoice -match "H.265|HEVC") { "libx265" } else { "libx264" }
+            $cpuCrf = if ($cpuCodec -eq "libx265") { "20" } else { "18" }
+            & $log "Tryb z kopia audio lub enkoder $activeEncoder zwrocil blad. Uruchamianie uniwersalnego fallbacku CPU ($cpuCodec CFR + AAC)..." "WARN"
 
             # Krok 2: Fallback CPU z uniwersalnym audio AAC (256 kbps)
-            $cpuVideoArgs = @('-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-fps_mode', 'cfr')
+            $cpuVideoArgs = @('-c:v', $cpuCodec, '-crf', $cpuCrf, '-preset', 'fast', '-pix_fmt', 'yuv420p', '-fps_mode', 'cfr')
             $fallbackArgs = $inputArgs + $mapArgs + $cpuVideoArgs + @('-c:a', 'aac', '-b:a', '256k') + $subArgs + @('-y', $qOutput, '-loglevel', 'error')
             $ec2 = & $runFfmpegWithProgress $fallbackArgs $errLogPath
-            if ($ec2 -eq 0 -and (Test-Path $OutputPath) -and (Get-Item $OutputPath).Length -gt 0) {
+            if ($ec2 -eq 0 -and (Test-Path -LiteralPath $OutputPath) -and (Get-Item -LiteralPath $OutputPath).Length -gt 0) {
                 $converted = $true
             } else {
                 $finalErr = if (Test-Path $errLogPath) { (Get-Content $errLogPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue).Trim() } else { "" }
@@ -737,13 +751,13 @@ function Convert-MediaToMkv {
 
     # Weryfikacja bezpieczenstwa przed usunieciem pliku zrodlowego
     if ($converted) {
-        if ((Test-Path $OutputPath) -and (Get-Item $OutputPath).Length -gt 0) {
+        if ((Test-Path -LiteralPath $OutputPath) -and (Get-Item -LiteralPath $OutputPath).Length -gt 0) {
             if ($ProgressCallback) {
                 & $ProgressCallback 100.0 "100% (Ukonczono pomyslnie)"
             }
             & $log "Sukces: Utworzono poprawny plik MKV: $OutputPath" "OK"
             if ($DeleteOriginal) {
-                Remove-Item $file.FullName -Force
+                Remove-Item -LiteralPath $file.FullName -Force
                 & $log "Usunieto oryginalny plik: $($file.Name)" "INFO"
             }
             return $true
@@ -755,7 +769,7 @@ function Convert-MediaToMkv {
             return $false
         }
     } else {
-        if (Test-Path $OutputPath) { Remove-Item $OutputPath -Force }
+        if (Test-Path -LiteralPath $OutputPath) { Remove-Item -LiteralPath $OutputPath -Force }
         if ($ProgressCallback) {
             & $ProgressCallback 0.0 "Blad: Konwersja nie powiodla sie"
         }

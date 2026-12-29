@@ -1,4 +1,4 @@
-function Get-TabMKVXaml {
+﻿function Get-TabMKVXaml {
     return @'
             <TabItem Name="tabMkv" Header="Konwerter Wideo (MKV)">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -108,16 +108,35 @@ $btnBrowseMkvFile.Add_Click({
 })
 
 $btnBrowseMkvFolder.Add_Click({
-    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dlg.Description = "Wybierz folder zawierajacy pliki wideo"
+    $dlg = New-Object System.Windows.Forms.OpenFileDialog
+    $dlg.Title = "Wybierz folder zawierajacy pliki wideo (lokalny lub sieciowy \\serwer\udzial)"
+    $dlg.Filter = "Foldery|*.none"
+    $dlg.ValidateNames = $false
+    $dlg.CheckFileExists = $false
+    $dlg.CheckPathExists = $true
+    $dlg.FileName = "Wybierz ten folder"
+
+    $currentDir = $txtMkvPath.Text.Trim().Trim('"', "'")
+    if (-not [string]::IsNullOrWhiteSpace($currentDir) -and (Test-Path -LiteralPath $currentDir -PathType Container)) {
+        $dlg.InitialDirectory = $currentDir
+    }
+
     if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-        $txtMkvPath.Text = $dlg.SelectedPath
+        $selectedPath = $dlg.FileName
+        if ([System.IO.Path]::GetFileName($selectedPath) -eq "Wybierz ten folder") {
+            $selectedPath = [System.IO.Path]::GetDirectoryName($selectedPath)
+        } elseif (-not (Test-Path -LiteralPath $selectedPath -PathType Container)) {
+            $selectedPath = [System.IO.Path]::GetDirectoryName($selectedPath)
+        }
+        if (-not [string]::IsNullOrWhiteSpace($selectedPath)) {
+            $txtMkvPath.Text = $selectedPath
+        }
     }
 })
 
 $btnConvertMkv.Add_Click({
     $targetPath = $txtMkvPath.Text.Trim().Trim('"', "'")
-    if ([string]::IsNullOrWhiteSpace($targetPath) -or -not (Test-Path $targetPath)) {
+    if ([string]::IsNullOrWhiteSpace($targetPath) -or -not (Test-Path -LiteralPath $targetPath)) {
         Write-Log "Wskazana sciezka nie istnieje: $targetPath" "WARN"
         return
     }
@@ -137,8 +156,11 @@ $btnConvertMkv.Add_Click({
         $lblMkvProgress.Text = "Rozpoczynam konwersje..."
         $window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
 
-        if (Test-Path $targetPath -PathType Leaf) {
-            $file = Get-Item $targetPath
+        $okCount = 0
+        $failCount = 0
+
+        if (Test-Path -LiteralPath $targetPath -PathType Leaf) {
+            $file = Get-Item -LiteralPath $targetPath
             $outMkv = Join-Path $file.DirectoryName ("$($file.BaseName).mkv")
 
             $progCallback = {
@@ -149,16 +171,17 @@ $btnConvertMkv.Add_Click({
                 }, [System.Windows.Threading.DispatcherPriority]::Background)
             }
 
-            Convert-MediaToMkv -InputPath $file.FullName `
-                               -OutputPath $outMkv `
-                               -Encoder $encoderChoice `
-                               -CodecChoice $codecChoice `
-                               -DeleteOriginal:$delOrig `
-                               -LogCallback ${function:Write-Log} `
-                               -ProgressCallback $progCallback | Out-Null
+            $res = Convert-MediaToMkv -InputPath $file.FullName `
+                                      -OutputPath $outMkv `
+                                      -Encoder $encoderChoice `
+                                      -CodecChoice $codecChoice `
+                                      -DeleteOriginal:$delOrig `
+                                      -LogCallback ${function:Write-Log} `
+                                      -ProgressCallback $progCallback
+            if ($res) { $okCount++ } else { $failCount++ }
         } else {
-            $files = Get-ChildItem -Path $targetPath -File -Recurse:$recurse |
-                     Where-Object { $supportedExts -contains $_.Extension.ToLower() }
+            $files = @(Get-ChildItem -LiteralPath $targetPath -File -Recurse:$recurse |
+                       Where-Object { $supportedExts -contains $_.Extension.ToLower() })
             if ($files.Count -eq 0) {
                 Write-Log "Nie znaleziono plikow wideo do konwersji w $targetPath" "WARN"
                 $lblMkvProgress.Text = "Brak plikow wideo do konwersji"
@@ -181,18 +204,25 @@ $btnConvertMkv.Add_Click({
                     }, [System.Windows.Threading.DispatcherPriority]::Background)
                 }
 
-                Convert-MediaToMkv -InputPath $f.FullName `
-                                   -OutputPath $outMkv `
-                                   -Encoder $encoderChoice `
-                                   -CodecChoice $codecChoice `
-                                   -DeleteOriginal:$delOrig `
-                                   -LogCallback ${function:Write-Log} `
-                                   -ProgressCallback $progCallback | Out-Null
+                $res = Convert-MediaToMkv -InputPath $f.FullName `
+                                          -OutputPath $outMkv `
+                                          -Encoder $encoderChoice `
+                                          -CodecChoice $codecChoice `
+                                          -DeleteOriginal:$delOrig `
+                                          -LogCallback ${function:Write-Log} `
+                                          -ProgressCallback $progCallback
+                if ($res) { $okCount++ } else { $failCount++ }
             }
         }
-        $pbMkvProgress.Value = 100
-        $lblMkvProgress.Text = "Ukonczono pomyslnie (100%)"
-        Write-Log "Wszystkie zadania konwersji MKV zostaly zakonczone." "OK"
+
+        if ($failCount -eq 0) {
+            $pbMkvProgress.Value = 100
+            $lblMkvProgress.Text = "Ukonczono pomyslnie (100%)"
+            Write-Log "Wszystkie zadania konwersji MKV zostaly zakonczone (sukces: $okCount)." "OK"
+        } else {
+            $lblMkvProgress.Text = "Zakonczono z bledami (sukces: $okCount, bledy: $failCount)"
+            Write-Log "Konwersja MKV zakonczona: sukces=$okCount, bledy/pominiete=$failCount." "WARN"
+        }
     } finally {
         $btnConvertMkv.IsEnabled = $true
     }

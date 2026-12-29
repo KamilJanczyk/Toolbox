@@ -31,7 +31,7 @@ $sb = [System.Text.StringBuilder]::new()
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine('$script:ToolboxWorkDir = if ($PSScriptRoot) { $PSScriptRoot } else { Join-Path $env:TEMP "Toolbox" }')
 [void]$sb.AppendLine('if (-not (Test-Path $script:ToolboxWorkDir)) { New-Item -ItemType Directory -Path $script:ToolboxWorkDir -Force | Out-Null }')
-[void]$sb.AppendLine('$script:ToolboxVersion = "1.4.1"')
+[void]$sb.AppendLine('$script:ToolboxVersion = "0.2.12"')
 $psdPath = Join-Path $PSScriptRoot "ToolboxEngine.psd1"
 if (Test-Path $psdPath) {
     $manifest = Import-PowerShellDataFile -Path $psdPath -ErrorAction SilentlyContinue
@@ -142,7 +142,7 @@ if ((Test-Path $pngPath) -and $imgAppIcon) {
 }
 '@)
 
-$hostBody = $hostBody.Replace('$appVersion = "1.4.1"', '$appVersion = $script:ToolboxVersion')
+$hostBody = $hostBody.Replace('$appVersion = "0.2.12"', '$appVersion = $script:ToolboxVersion')
 
 [void]$sb.AppendLine($hostBody)
 
