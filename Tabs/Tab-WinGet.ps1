@@ -18,7 +18,7 @@
                                 <Button Name="btnProfileAll" Content="Wszystkie" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnProfileBasic" Content="Podstawowe" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnProfileMedia" Content="Multimedia" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
-                                <Button Name="btnProfile3D" Content="Druk 3D" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
+                                <Button Name="btnProfile3D" Content="Druk 3D / Dyski" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnProfileGaming" Content="Gry / Akcesoria" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"/>
                                 <Button Name="btnCheckInstalled" Content="Sprawdz stan instalacji" Style="{StaticResource SecondaryButton}" Background="#EFF6FF" BorderBrush="#93C5FD"/>
                             </WrapPanel>
@@ -27,12 +27,13 @@
                         <TextBlock Grid.Row="1" Text="Zaznacz aplikacje do instalacji lub aktualizacji:" FontWeight="SemiBold" Margin="0,0,0,6"/>
 
                         <UniformGrid Grid.Row="2" Name="spAppsList" Columns="4" VerticalAlignment="Top">
-                            <GroupBox Header="Podstawowe" Margin="0,0,8,0" Padding="8">
+                            <GroupBox Header="Podstawowe i Bezpieczenstwo" Margin="0,0,8,0" Padding="8">
                                 <StackPanel>
                                     <CheckBox Name="chkApp7" Content="7-Zip (7zip.7zip)" IsChecked="True" Tag="7zip.7zip"/>
                                     <CheckBox Name="chkApp4" Content="Brave Browser (Brave.Brave)" IsChecked="True" Tag="Brave.Brave"/>
                                     <CheckBox Name="chkApp5" Content="Google Drive (Google.GoogleDrive)" IsChecked="True" Tag="Google.GoogleDrive"/>
                                     <CheckBox Name="chkApp6" Content="Discord (Discord.Discord)" IsChecked="True" Tag="Discord.Discord"/>
+                                    <CheckBox Name="chkAppEset" Content="ESET Security (ESET.Security)" ToolTip="ESET.Security" IsChecked="False" Tag="ESET.Security"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Multimedia" Margin="0,0,8,0" Padding="8">
@@ -42,9 +43,11 @@
                                     <CheckBox Name="chkApp8" Content="Spotify (Spotify.Spotify)" IsChecked="True" Tag="Spotify.Spotify"/>
                                 </StackPanel>
                             </GroupBox>
-                            <GroupBox Header="Druk 3D" Margin="0,0,8,0" Padding="8">
+                            <GroupBox Header="Druk 3D i Diagnostyka Dyskow" Margin="0,0,8,0" Padding="8">
                                 <StackPanel>
                                     <CheckBox Name="chkApp2" Content="Bambu Studio" ToolTip="Bambulab.Bambustudio" IsChecked="True" Tag="Bambulab.Bambustudio"/>
+                                    <CheckBox Name="chkAppCdi" Content="CrystalDiskInfo" ToolTip="CrystalDewWorld.CrystalDiskInfo" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskInfo"/>
+                                    <CheckBox Name="chkAppCdm" Content="CrystalDiskMark" ToolTip="CrystalDewWorld.CrystalDiskMark" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskMark"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Gry / Akcesoria" Margin="0" Padding="8">
@@ -156,9 +159,9 @@ $btnProfileMedia.Add_Click({
 
 $btnProfile3D.Add_Click({
     foreach ($c in (Get-AppCheckBoxes)) {
-        $c.IsChecked = ($c.Tag -eq "Bambulab.Bambustudio")
+        $c.IsChecked = ($c.Tag -in @("Bambulab.Bambustudio", "CrystalDewWorld.CrystalDiskInfo", "CrystalDewWorld.CrystalDiskMark"))
     }
-    Write-Log "Wybrano profil: Druk 3D (Bambu Studio)." "INFO"
+    Write-Log "Wybrano profil: Druk 3D i Diagnostyka Dyskow (Bambu Studio, CrystalDiskInfo, CrystalDiskMark)." "INFO"
 })
 
 $btnProfileGaming.Add_Click({

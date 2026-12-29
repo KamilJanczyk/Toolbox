@@ -3004,7 +3004,7 @@ function Get-TabWinGetXaml {
                                 <Button Name="btnProfileAll" Content="Wszystkie" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnProfileBasic" Content="Podstawowe" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnProfileMedia" Content="Multimedia" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
-                                <Button Name="btnProfile3D" Content="Druk 3D" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
+                                <Button Name="btnProfile3D" Content="Druk 3D / Dyski" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnProfileGaming" Content="Gry / Akcesoria" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"/>
                                 <Button Name="btnCheckInstalled" Content="Sprawdz stan instalacji" Style="{StaticResource SecondaryButton}" Background="#EFF6FF" BorderBrush="#93C5FD"/>
                             </WrapPanel>
@@ -3013,12 +3013,13 @@ function Get-TabWinGetXaml {
                         <TextBlock Grid.Row="1" Text="Zaznacz aplikacje do instalacji lub aktualizacji:" FontWeight="SemiBold" Margin="0,0,0,6"/>
 
                         <UniformGrid Grid.Row="2" Name="spAppsList" Columns="4" VerticalAlignment="Top">
-                            <GroupBox Header="Podstawowe" Margin="0,0,8,0" Padding="8">
+                            <GroupBox Header="Podstawowe i Bezpieczenstwo" Margin="0,0,8,0" Padding="8">
                                 <StackPanel>
                                     <CheckBox Name="chkApp7" Content="7-Zip (7zip.7zip)" IsChecked="True" Tag="7zip.7zip"/>
                                     <CheckBox Name="chkApp4" Content="Brave Browser (Brave.Brave)" IsChecked="True" Tag="Brave.Brave"/>
                                     <CheckBox Name="chkApp5" Content="Google Drive (Google.GoogleDrive)" IsChecked="True" Tag="Google.GoogleDrive"/>
                                     <CheckBox Name="chkApp6" Content="Discord (Discord.Discord)" IsChecked="True" Tag="Discord.Discord"/>
+                                    <CheckBox Name="chkAppEset" Content="ESET Security (ESET.Security)" ToolTip="ESET.Security" IsChecked="False" Tag="ESET.Security"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Multimedia" Margin="0,0,8,0" Padding="8">
@@ -3028,9 +3029,11 @@ function Get-TabWinGetXaml {
                                     <CheckBox Name="chkApp8" Content="Spotify (Spotify.Spotify)" IsChecked="True" Tag="Spotify.Spotify"/>
                                 </StackPanel>
                             </GroupBox>
-                            <GroupBox Header="Druk 3D" Margin="0,0,8,0" Padding="8">
+                            <GroupBox Header="Druk 3D i Diagnostyka Dyskow" Margin="0,0,8,0" Padding="8">
                                 <StackPanel>
                                     <CheckBox Name="chkApp2" Content="Bambu Studio" ToolTip="Bambulab.Bambustudio" IsChecked="True" Tag="Bambulab.Bambustudio"/>
+                                    <CheckBox Name="chkAppCdi" Content="CrystalDiskInfo" ToolTip="CrystalDewWorld.CrystalDiskInfo" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskInfo"/>
+                                    <CheckBox Name="chkAppCdm" Content="CrystalDiskMark" ToolTip="CrystalDewWorld.CrystalDiskMark" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskMark"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Gry / Akcesoria" Margin="0" Padding="8">
@@ -3142,9 +3145,9 @@ $btnProfileMedia.Add_Click({
 
 $btnProfile3D.Add_Click({
     foreach ($c in (Get-AppCheckBoxes)) {
-        $c.IsChecked = ($c.Tag -eq "Bambulab.Bambustudio")
+        $c.IsChecked = ($c.Tag -in @("Bambulab.Bambustudio", "CrystalDewWorld.CrystalDiskInfo", "CrystalDewWorld.CrystalDiskMark"))
     }
-    Write-Log "Wybrano profil: Druk 3D (Bambu Studio)." "INFO"
+    Write-Log "Wybrano profil: Druk 3D i Diagnostyka Dyskow (Bambu Studio, CrystalDiskInfo, CrystalDiskMark)." "INFO"
 })
 
 $btnProfileGaming.Add_Click({
@@ -6287,9 +6290,9 @@ function Get-TabNmapXaml {
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <GroupBox Grid.Column="0" Header="Profil i wydajnosc" Margin="0">
+                            <GroupBox Grid.Column="0" Header="Profil skanowania" Margin="0">
                                 <StackPanel>
-                                    <TextBlock Text="Profil skanowania:" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                    <TextBlock Text="Wybierz silnik i tryb:" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                     <ComboBox Name="cmbNmapProfile" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8" Margin="0,0,0,6">
                                         <ComboBoxItem Content="PowerShell Native - Odkrywanie hostow (bez instalacji Nmap)"/>
                                         <ComboBoxItem Content="PowerShell Native - Skan portow TCP (bez instalacji Nmap)"/>
@@ -6304,14 +6307,14 @@ function Get-TabNmapXaml {
                                         <ComboBoxItem Content="Nmap: Skan UDP Top 50 portow (-sU --top-ports 50)"/>
                                     </ComboBox>
 
-                                    <Grid>
+                                    <Grid Name="pnlNmapTimingArgs">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="8"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Agresywnosc / Timing:" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                            <TextBlock Text="Agresywnosc / Timing (tylko Nmap):" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                             <ComboBox Name="cmbNmapTiming" SelectedIndex="1" Height="28" Background="#FFFFFF" Foreground="#0F172A" FontSize="11" BorderBrush="#94A3B8">
                                                 <ComboBoxItem Content="T3 - Normalny (domyslny)"/>
                                                 <ComboBoxItem Content="T4 - Agresywny (szybki LAN)"/>
@@ -6321,23 +6324,33 @@ function Get-TabNmapXaml {
                                             </ComboBox>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <TextBlock Text="Dodatkowe flagi CLI:" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                            <TextBlock Text="Dodatkowe flagi CLI (tylko Nmap):" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                             <TextBox Name="txtNmapExtraArgs" Height="28" ToolTip="Np. --reason --packet-trace"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Grid.Column="2" Header="Opcje zaawansowane (NSE i detekcja)" Margin="0">
-                                <UniformGrid Columns="2" VerticalAlignment="Top">
-                                    <CheckBox Name="chkNmapServiceVersion" Content="Wersje uslug (-sV)" Margin="0,3,8,3"/>
-                                    <CheckBox Name="chkNmapOsDetect" Content="System OS (-O)" Margin="0,3,0,3"/>
-                                    <CheckBox Name="chkNmapSkipPing" Content="Pomin ping (-Pn)" Margin="0,3,8,3"/>
-                                    <CheckBox Name="chkNmapDefaultScripts" Content="Skrypty NSE (-sC)" Margin="0,3,0,3"/>
-                                    <CheckBox Name="chkNmapNoDns" Content="Bez DNS (-n)" IsChecked="True" Margin="0,3,8,3"/>
-                                    <CheckBox Name="chkNmapOpenOnly" Content="Tylko otwarte (--open)" IsChecked="True" Margin="0,3,0,3"/>
-                                </UniformGrid>
-                            </GroupBox>
+                            <StackPanel Grid.Column="2">
+                                <GroupBox Header="Opcje wspolne (PowerShell Native i Nmap)" Margin="0,0,0,6">
+                                    <UniformGrid Columns="3" VerticalAlignment="Top">
+                                        <CheckBox Name="chkNmapSkipPing" Content="Pomin ping (-Pn)" Margin="0,2,8,2"/>
+                                        <CheckBox Name="chkNmapNoDns" Content="Bez DNS (-n)" IsChecked="True" Margin="0,2,8,2"/>
+                                        <CheckBox Name="chkNmapOpenOnly" Content="Tylko otwarte (--open)" IsChecked="True" Margin="0,2,0,2"/>
+                                    </UniformGrid>
+                                </GroupBox>
+
+                                <GroupBox Name="grpNmapOnlyOptions" Header="Opcje tylko dla Nmap (NSE i detekcja)" Margin="0">
+                                    <StackPanel>
+                                        <UniformGrid Columns="3" VerticalAlignment="Top">
+                                            <CheckBox Name="chkNmapServiceVersion" Content="Wersje uslug (-sV)" Margin="0,2,8,2"/>
+                                            <CheckBox Name="chkNmapOsDetect" Content="System OS (-O)" Margin="0,2,8,2"/>
+                                            <CheckBox Name="chkNmapDefaultScripts" Content="Skrypty NSE (-sC)" Margin="0,2,0,2"/>
+                                        </UniformGrid>
+                                        <TextBlock Name="lblNmapOnlyNote" Text="Nieaktywne dla trybu PowerShell Native - wybierz profil Nmap powyzej." FontSize="10" Foreground="#64748B" FontStyle="Italic" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </GroupBox>
+                            </StackPanel>
                         </Grid>
 
                         <!-- Podglad komendy -->
@@ -6360,7 +6373,7 @@ function Get-TabNmapXaml {
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <DockPanel Margin="0,0,0,2">
-                                    <TextBlock Text="Postep skanowania Nmap:" FontSize="11" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                                    <TextBlock Name="lblNmapProgressTitle" Text="Postep skanowania:" FontSize="11" FontWeight="SemiBold" DockPanel.Dock="Left"/>
                                     <TextBlock Name="lblNmapStatus" Text="Gotowy" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
                                 </DockPanel>
                                 <ProgressBar Name="pbNmapProgress" Height="12" Minimum="0" Maximum="100" Value="0" Background="#E2E8F0" Foreground="#2563EB" BorderThickness="0"/>
@@ -6370,7 +6383,7 @@ function Get-TabNmapXaml {
                                 <Button Name="btnNmapEnsure" Content="Sprawdz / Instaluj Nmap" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnNmapExport" Content="Eksportuj raport..." Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                                 <Button Name="btnNmapStop" Content="Zatrzymaj" Style="{StaticResource SecondaryButton}" Background="#FEE2E2" BorderBrush="#EF4444" Foreground="#991B1B" IsEnabled="False" Margin="0,0,6,0"/>
-                                <Button Name="btnNmapStart" Content="Uruchom skan Nmap" Style="{StaticResource PrimaryButton}"/>
+                                <Button Name="btnNmapStart" Content="Uruchom skan" Style="{StaticResource PrimaryButton}"/>
                             </StackPanel>
                         </Grid>
 
@@ -6440,6 +6453,10 @@ function Initialize-TabNmap {
     $txtNmapOutput = $window.FindName("txtNmapOutput")
     $dgNmapResults = $window.FindName("dgNmapResults")
     $tcNmapResults = $window.FindName("tcNmapResults")
+    $pnlNmapTimingArgs = $window.FindName("pnlNmapTimingArgs")
+    $grpNmapOnlyOptions = $window.FindName("grpNmapOnlyOptions")
+    $lblNmapOnlyNote = $window.FindName("lblNmapOnlyNote")
+    $lblNmapProgressTitle = $window.FindName("lblNmapProgressTitle")
 
     $script:nmapTableItems = New-Object System.Collections.ObjectModel.ObservableCollection[object]
     if ($dgNmapResults) { $dgNmapResults.ItemsSource = $script:nmapTableItems }
@@ -6646,11 +6663,35 @@ function Initialize-TabNmap {
         return $nmapArgs
     }
 
+    function Update-NmapModeUi {
+        $isNative = ($cmbNmapProfile.SelectedIndex -in @(0, 1))
+        if ($pnlNmapTimingArgs) {
+            $pnlNmapTimingArgs.IsEnabled = -not $isNative
+            $pnlNmapTimingArgs.Opacity = if ($isNative) { 0.5 } else { 1.0 }
+        }
+        if ($grpNmapOnlyOptions) {
+            $grpNmapOnlyOptions.IsEnabled = -not $isNative
+            $grpNmapOnlyOptions.Opacity = if ($isNative) { 0.5 } else { 1.0 }
+        }
+        if ($lblNmapOnlyNote) {
+            $lblNmapOnlyNote.Visibility = if ($isNative) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
+        }
+        if ($lblNmapProgressTitle) {
+            $lblNmapProgressTitle.Text = if ($isNative) { "Postep skanowania (PowerShell Native):" } else { "Postep skanowania (Nmap):" }
+        }
+    }
+
     function Update-NmapPreview {
+        Update-NmapModeUi
         if ($cmbNmapProfile.SelectedIndex -in @(0, 1)) {
             $modeLabel = if ($cmbNmapProfile.SelectedIndex -eq 0) { "PingSweep" } else { "TcpScan" }
+            $flags = [System.Collections.Generic.List[string]]::new()
+            if ($chkNmapSkipPing.IsChecked) { [void]$flags.Add("-SkipPing") }
+            if ($chkNmapNoDns.IsChecked) { [void]$flags.Add("-NoDns") }
+            if ($chkNmapOpenOnly.IsChecked) { [void]$flags.Add("-OpenOnly") }
             $pInfo = if ($txtNmapPorts.Text.Trim()) { " -Ports $($txtNmapPorts.Text.Trim())" } else { "" }
-            $txtNmapCmdPreview.Text = "[PowerShell Native $modeLabel] Target: $($txtNmapTarget.Text.Trim())$pInfo"
+            $fInfo = if ($flags.Count -gt 0) { " " + ($flags -join " ") } else { "" }
+            $txtNmapCmdPreview.Text = "[PowerShell Native $modeLabel] Target: $($txtNmapTarget.Text.Trim())$pInfo$fInfo"
             return
         }
         $previewArgs = Build-NmapArguments -ForPreview
