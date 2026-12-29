@@ -6357,14 +6357,33 @@ function Get-TabNmapXaml {
                             </StackPanel>
                         </Grid>
 
-                        <!-- Wynik skanowania Nmap -->
-                        <GroupBox Grid.Row="5" Header="Wynik skanowania (Nmap Output)" Margin="0">
-                            <TextBox Name="txtNmapOutput" Background="#0F172A" Foreground="#E2E8F0"
-                                     FontFamily="Consolas" FontSize="12" IsReadOnly="True"
-                                     AcceptsReturn="True" TextWrapping="NoWrap"
-                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                                     MinHeight="210" Height="Auto" BorderThickness="0" Padding="8"/>
-                        </GroupBox>
+                        <!-- Wynik skanowania Nmap: Tabela + Log surowy -->
+                        <TabControl Grid.Row="5" Name="tcNmapResults" Background="#FFFFFF" BorderBrush="#CBD5E1" MinHeight="220">
+                            <TabItem Header="Tabela wynikow">
+                                <DataGrid Name="dgNmapResults" AutoGenerateColumns="False" IsReadOnly="True"
+                                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True"
+                                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC"
+                                          Background="#FFFFFF" Foreground="#0F172A" FontSize="12" RowHeight="28"
+                                          BorderThickness="0" SelectionUnit="FullRow">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Host (IP)" Binding="{Binding IP}" Width="135" FontWeight="SemiBold"/>
+                                        <DataGridTextColumn Header="Nazwa DNS" Binding="{Binding Hostname}" Width="180"/>
+                                        <DataGridTextColumn Header="MAC / Adres" Binding="{Binding MAC}" Width="150"/>
+                                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="75"/>
+                                        <DataGridTextColumn Header="Ping" Binding="{Binding Latency}" Width="65"/>
+                                        <DataGridTextColumn Header="Otwarte porty / Uslugi" Binding="{Binding Ports}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </TabItem>
+                            <TabItem Header="Log surowy">
+                                <TextBox Name="txtNmapOutput" Background="#0F172A" Foreground="#E2E8F0"
+                                         FontFamily="Consolas" FontSize="12" IsReadOnly="True"
+                                         AcceptsReturn="True" TextWrapping="NoWrap"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                         MinHeight="190" Height="Auto" BorderThickness="0" Padding="8"/>
+                            </TabItem>
+                        </TabControl>
                     </Grid>
                 </ScrollViewer>
             </TabItem>
@@ -6393,6 +6412,11 @@ function Initialize-TabNmap {
     $btnNmapStop = $window.FindName("btnNmapStop")
     $btnNmapStart = $window.FindName("btnNmapStart")
     $txtNmapOutput = $window.FindName("txtNmapOutput")
+    $dgNmapResults = $window.FindName("dgNmapResults")
+    $tcNmapResults = $window.FindName("tcNmapResults")
+
+    $script:nmapTableItems = New-Object System.Collections.ObjectModel.ObservableCollection[object]
+    if ($dgNmapResults) { $dgNmapResults.ItemsSource = $script:nmapTableItems }
 
     $script:nmapProcess = $null
     $script:nmapStopRequested = $false
@@ -6652,6 +6676,7 @@ function Initialize-TabNmap {
             }
             $txtNmapOutput.AppendText("[+] Host aktywny: $($uh.IP)$dnsStr | Ping: $($uh.Latency)$macStr`r`n")
 
+            $portBadges = [System.Collections.Generic.List[string]]::new()
             if ($ScanPorts -and $ports.Count -gt 0) {
                 $pJobs = [System.Collections.Generic.List[object]]::new()
                 foreach ($pt in $ports) {
@@ -6673,6 +6698,7 @@ function Initialize-TabNmap {
                     foreach ($op in $openSorted) {
                         $svc = if ($svcMap.ContainsKey($op)) { $svcMap[$op] } else { "unknown" }
                         $txtNmapOutput.AppendText("    $op/tcp   open   $svc`r`n")
+                        [void]$portBadges.Add("$op/tcp ($svc)")
                         $totalOpen++
                     }
                 } else {
@@ -6682,6 +6708,17 @@ function Initialize-TabNmap {
                 $pbNmapProgress.Value = $pct
                 $lblNmapStatus.Text = "Porty: $hostIdx/$($upHosts.Count) ($pct%)"
             }
+            $macVal = if ($arpTable.ContainsKey($uh.IP)) { $arpTable[$uh.IP] } else { "-" }
+            $dnsVal = if ($dnsStr) { $dnsStr.Trim(' ', '(', ')') } else { "-" }
+            $portsSummary = if (-not $ScanPorts) { "(Ping Sweep)" } elseif ($portBadges.Count -gt 0) { $portBadges -join ", " } else { "brak otwartych" }
+            $script:nmapTableItems.Add([PSCustomObject]@{
+                IP       = $uh.IP
+                Hostname = $dnsVal
+                MAC      = $macVal
+                Status   = "UP"
+                Latency  = $uh.Latency
+                Ports    = $portsSummary
+            })
             $txtNmapOutput.ScrollToEnd()
             $window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
         }
@@ -6725,16 +6762,19 @@ function Initialize-TabNmap {
     })
 
     $btnNmapExport.Add_Click({
-        if ([string]::IsNullOrWhiteSpace($txtNmapOutput.Text)) {
+        if ($script:nmapTableItems.Count -eq 0 -and [string]::IsNullOrWhiteSpace($txtNmapOutput.Text)) {
             Write-Log "Brak wynikow skanowania do eksportu." "WARN"
             return
         }
         $dlg = New-Object System.Windows.Forms.SaveFileDialog
         $dlg.Title = "Zapisz raport skanowania Nmap"
-        $dlg.Filter = "Raport tekstowy (*.txt)|*.txt|Raport XML Nmap (*.xml)|*.xml"
+        $dlg.Filter = "Tabela CSV (*.csv)|*.csv|Raport tekstowy (*.txt)|*.txt|Raport XML Nmap (*.xml)|*.xml"
         $dlg.FileName = "nmap_scan_$(Get-Date -Format 'yyyyMMdd_HHmmss')"
         if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-            if ($dlg.FileName.EndsWith(".xml") -and $script:nmapLastXmlPath -and (Test-Path $script:nmapLastXmlPath)) {
+            if ($dlg.FileName.EndsWith(".csv")) {
+                $script:nmapTableItems | Export-Csv -Path $dlg.FileName -NoTypeInformation -Encoding UTF8 -Delimiter ";"
+                Write-Log "Wyeksportowano tabele CSV: $($dlg.FileName)" "OK"
+            } elseif ($dlg.FileName.EndsWith(".xml") -and $script:nmapLastXmlPath -and (Test-Path $script:nmapLastXmlPath)) {
                 Copy-Item -LiteralPath $script:nmapLastXmlPath -Destination $dlg.FileName -Force
                 Write-Log "Wyeksportowano raport XML Nmap: $($dlg.FileName)" "OK"
             } else {
@@ -6770,6 +6810,7 @@ function Initialize-TabNmap {
 
         $script:nmapStopRequested = $false
         $txtNmapOutput.Clear()
+        $script:nmapTableItems.Clear()
         $pbNmapProgress.Value = 0
 
         if ($cmbNmapProfile.SelectedIndex -in @(0, 1)) {
@@ -6852,7 +6893,25 @@ function Initialize-TabNmap {
                         $hostsUp = @($xDoc.nmaprun.host | Where-Object { $_.status.state -eq 'up' })
                         $openPortsCount = 0
                         foreach ($h in $hostsUp) {
-                            $openPortsCount += @($h.ports.port | Where-Object { $_.state.state -eq 'open' }).Count
+                            $ipAddr = ($h.address | Where-Object { $_.addrtype -in @('ipv4', 'ipv6') } | Select-Object -First 1).addr
+                            $macNode = $h.address | Where-Object { $_.addrtype -eq 'mac' } | Select-Object -First 1
+                            $macText = if ($macNode) { if ($macNode.vendor) { "$($macNode.addr) ($($macNode.vendor))" } else { $macNode.addr } } else { "-" }
+                            $dnsNode = $h.hostnames.hostname | Select-Object -First 1
+                            $dnsText = if ($dnsNode -and $dnsNode.name) { $dnsNode.name } else { "-" }
+                            $openPorts = @($h.ports.port | Where-Object { $_.state.state -eq 'open' })
+                            $openPortsCount += $openPorts.Count
+                            $pLabels = foreach ($op in $openPorts) {
+                                $svcName = if ($op.service.name) { $op.service.name } else { "unknown" }
+                                "$($op.portid)/$($op.protocol) ($svcName)"
+                            }
+                            $script:nmapTableItems.Add([PSCustomObject]@{
+                                IP       = $ipAddr
+                                Hostname = $dnsText
+                                MAC      = $macText
+                                Status   = "UP"
+                                Latency  = "-"
+                                Ports    = if ($pLabels) { $pLabels -join ", " } else { "brak otwartych" }
+                            })
                         }
                         Write-Log "Nmap zakonczony pomyslnie. Aktywnych hostow: $($hostsUp.Count), otwartych portow: $openPortsCount." "OK"
                     } catch {
