@@ -1,0 +1,50 @@
+# Pliki multimedialne i wynikowe
+*.mkv
+*.mp4
+*.gif
+*.avi
+*.webm
+*.mov
+*.wmv
+*.flv
+*.ts
+*.m2ts
+*.mpg
+*.mpeg
+*.mp3
+*.wav
+*.aac
+*.vtt
+*.srt
+
+# Pliki binarne pobierane dynamicznie
+.ytdlp/
+yt-dlp.exe
+ffmpeg.exe
+ffprobe.exe
+
+# Foldery pobierania i tymczasowe
+Downloads/
+Temp/
+screen_rec_*
+*.part
+*.ytdl
+
+# Pliki konfiguracyjne i historia uzytkownika
+.toolbox/
+archive.txt
+playlists.json
+yt_settings.json
+cookies.txt
+*.lnk
+
+# Pliki logow i systemowe Windows
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Środowisko deweloperskie i IDE
+.vscode/
+.idea/
