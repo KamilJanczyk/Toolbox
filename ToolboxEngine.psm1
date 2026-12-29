@@ -392,6 +392,51 @@ function Ensure-YtDlp {
     }
 }
 
+function Ensure-Nmap {
+    [CmdletBinding()]
+    param([scriptblock]$LogCallback = $null)
+
+    $log = {
+        param($msg, $type)
+        if ($LogCallback) { & $LogCallback $msg $type } else { Write-Host "[$type] $msg" }
+    }
+
+    $candidates = @(
+        "C:\Program Files (x86)\Nmap\nmap.exe",
+        "C:\Program Files\Nmap\nmap.exe"
+    )
+    $cmd = Get-Command "nmap" -ErrorAction SilentlyContinue
+    if ($cmd -and $cmd.Source) { return $cmd.Source }
+    foreach ($p in $candidates) {
+        if (Test-Path $p) {
+            $dir = [System.IO.Path]::GetDirectoryName($p)
+            if ($env:PATH -notlike "*$dir*") { $env:PATH = "$dir;$env:PATH" }
+            return $p
+        }
+    }
+
+    & $log "Narzedzie Nmap nie znalezione. Proba instalacji przez WinGet (Insecure.Nmap)..." "INFO"
+    if (Get-Command "winget" -ErrorAction SilentlyContinue) {
+        Start-Process -FilePath "winget.exe" -ArgumentList "install --id Insecure.Nmap --silent --accept-package-agreements --accept-source-agreements" -Wait -NoNewWindow | Out-Null
+        $cmdAfter = Get-Command "nmap" -ErrorAction SilentlyContinue
+        if ($cmdAfter -and $cmdAfter.Source) {
+            & $log "Nmap zainstalowany pomyslnie przez WinGet." "OK"
+            return $cmdAfter.Source
+        }
+        foreach ($p in $candidates) {
+            if (Test-Path $p) {
+                $dir = [System.IO.Path]::GetDirectoryName($p)
+                if ($env:PATH -notlike "*$dir*") { $env:PATH = "$dir;$env:PATH" }
+                & $log "Nmap zainstalowany pomyslnie ($p)." "OK"
+                return $p
+            }
+        }
+    }
+
+    & $log "Nie udalo sie znalezc ani zainstalowac Nmap. Zainstaluj recznie z https://nmap.org/download.html" "ERROR"
+    return $null
+}
+
 function Resolve-OptimalEncoder {
     [CmdletBinding()]
     param(
@@ -2902,6 +2947,7 @@ function New-DiskPartitionWithOffset {
 Export-ModuleMember -Function Test-IsAdmin, `
                               Ensure-FFmpeg, `
                               Ensure-YtDlp, `
+                              Ensure-Nmap, `
                               Resolve-OptimalEncoder, `
                               Convert-MediaToMkv, `
                               Convert-MediaToGif, `

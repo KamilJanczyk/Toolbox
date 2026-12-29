@@ -17,7 +17,7 @@ if (-not $OutputPath) {
 $enginePath = Join-Path $PSScriptRoot "ToolboxEngine.psm1"
 $hostPath = Join-Path $PSScriptRoot "Toolbox.ps1"
 $tabsDir = Join-Path $PSScriptRoot "Tabs"
-$tabFiles = @("Tab-WinGet.ps1", "Tab-YouTube.ps1", "Tab-MKV.ps1", "Tab-GIF.ps1", "Tab-Sanitize.ps1")
+$tabFiles = @("Tab-WinGet.ps1", "Tab-YouTube.ps1", "Tab-MKV.ps1", "Tab-GIF.ps1", "Tab-Sanitize.ps1", "Tab-Nmap.ps1")
 
 if (-not (Test-Path $enginePath)) { throw "Brak pliku: $enginePath" }
 if (-not (Test-Path $hostPath)) { throw "Brak pliku: $hostPath" }
@@ -88,7 +88,8 @@ $tabModules = @(
     @{ File = "Tab-YouTube.ps1";  Xaml = "Get-TabYouTubeXaml";  Init = "Initialize-TabYouTube" },
     @{ File = "Tab-MKV.ps1";      Xaml = "Get-TabMKVXaml";      Init = "Initialize-TabMKV" },
     @{ File = "Tab-GIF.ps1";      Xaml = "Get-TabGIFXaml";      Init = "Initialize-TabGIF" },
-    @{ File = "Tab-Sanitize.ps1"; Xaml = "Get-TabSanitizeXaml"; Init = "Initialize-TabSanitize" }
+    @{ File = "Tab-Sanitize.ps1"; Xaml = "Get-TabSanitizeXaml"; Init = "Initialize-TabSanitize" },
+    @{ File = "Tab-Nmap.ps1";     Xaml = "Get-TabNmapXaml";     Init = "Initialize-TabNmap" }
 )
 $loadedTabs = [System.Collections.Generic.List[hashtable]]::new()
 $tabsXamlBuilder = [System.Text.StringBuilder]::new()

@@ -52,7 +52,8 @@ $tabModules = @(
     @{ File = "Tab-YouTube.ps1";  Xaml = "Get-TabYouTubeXaml";  Init = "Initialize-TabYouTube" },
     @{ File = "Tab-MKV.ps1";      Xaml = "Get-TabMKVXaml";      Init = "Initialize-TabMKV" },
     @{ File = "Tab-GIF.ps1";      Xaml = "Get-TabGIFXaml";      Init = "Initialize-TabGIF" },
-    @{ File = "Tab-Sanitize.ps1"; Xaml = "Get-TabSanitizeXaml"; Init = "Initialize-TabSanitize" }
+    @{ File = "Tab-Sanitize.ps1"; Xaml = "Get-TabSanitizeXaml"; Init = "Initialize-TabSanitize" },
+    @{ File = "Tab-Nmap.ps1";     Xaml = "Get-TabNmapXaml";     Init = "Initialize-TabNmap" }
 )
 
 $loadedTabs = [System.Collections.Generic.List[hashtable]]::new()

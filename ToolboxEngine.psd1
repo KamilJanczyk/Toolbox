@@ -1,6 +1,6 @@
 @{
     RootModule           = 'ToolboxEngine.psm1'
-    ModuleVersion        = '1.4.1'
+    ModuleVersion        = '1.5.0'
     GUID                 = 'e942f982-f58c-4a34-a3db-1c2512a9bc41'
     Author               = 'Toolbox Administrator'
     CompanyName          = 'Toolbox'
@@ -11,6 +11,7 @@
         'Test-IsAdmin',
         'Ensure-FFmpeg',
         'Ensure-YtDlp',
+        'Ensure-Nmap',
         'Resolve-OptimalEncoder',
         'Convert-MediaToMkv',
         'Convert-MediaToGif',
