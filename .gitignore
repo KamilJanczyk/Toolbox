@@ -45,6 +45,7 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
-# Środowisko deweloperskie i IDE
+# Środowisko deweloperskie, agenci AI i IDE
 .vscode/
 .idea/
+.agents/

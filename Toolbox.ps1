@@ -173,7 +173,7 @@ $tabsXaml = $tabsXamlBuilder.ToString()
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Toolbox IT" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                        <TextBlock Name="txtAppVersion" Text="v0.2.12" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="8,2,0,0"/>
+                        <TextBlock Name="txtAppVersion" Text="v0.2.13" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="8,2,0,0"/>
                         <TextBlock Text="  |  Panel Automatyzacji i Zarzadzania Stacja Robocza" FontSize="11" Foreground="#E2E8F0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock Text="Zarzadzanie aplikacjami, wideo MKV/GIF, pobieranie YouTube oraz sanityzacja nosnikow BitLocker" FontSize="10" Foreground="#94A3B8"/>
@@ -272,7 +272,7 @@ function Write-Log {
     $txtConsole.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
 }
 
-$appVersion = "0.2.12"
+$appVersion = "0.2.13"
 try {
     $psdPath = Join-Path $PSScriptRoot "ToolboxEngine.psd1"
     if (Test-Path $psdPath) {

@@ -1,6 +1,6 @@
 @{
     RootModule           = 'ToolboxEngine.psm1'
-    ModuleVersion        = '0.2.12'
+    ModuleVersion        = '0.2.13'
     GUID                 = 'e942f982-f58c-4a34-a3db-1c2512a9bc41'
     Author               = 'Toolbox Administrator'
     CompanyName          = 'Toolbox'
