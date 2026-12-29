@@ -35,7 +35,7 @@ function Get-TabNmapXaml {
                                             <ColumnDefinition Width="6"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBox Grid.Column="0" Name="txtNmapTarget" Text="192.168.1.0/24"/>
+                                        <TextBox Grid.Column="0" Name="txtNmapTarget" Text=""/>
                                         <Button Grid.Column="2" Name="btnNmapDetectSubnet" Content="Wykryj podsiec" Style="{StaticResource SecondaryButton}" Height="32"/>
                                     </Grid>
                                 </StackPanel>
@@ -484,8 +484,7 @@ function Initialize-TabNmap {
         Write-Log "PowerShell Native Scan zakonczony. Aktywnych hostow: $($upHosts.Count), otwartych portow: $totalOpen." "OK"
     }
 
-    $detectedCidr = Get-LocalSubnetCidr
-    $txtNmapTarget.Text = $detectedCidr
+    $txtNmapTarget.Text = ""
     Update-NmapPreview
 
     $btnNmapDetectSubnet.Add_Click({
