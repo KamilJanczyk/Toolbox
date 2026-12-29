@@ -3021,6 +3021,7 @@ function Get-TabWinGetXaml {
                                     <CheckBox Name="chkApp6" Content="Discord (Discord.Discord)" IsChecked="True" Tag="Discord.Discord"/>
                                     <CheckBox Name="chkAppEset" Content="ESET Security (ESET.Security)" ToolTip="ESET.Security" IsChecked="False" Tag="ESET.Security"/>
                                     <CheckBox Name="chkAppNmap" Content="Nmap (Insecure.Nmap)" ToolTip="Insecure.Nmap" IsChecked="True" Tag="Insecure.Nmap"/>
+                                    <CheckBox Name="chkAppPowerToys" Content="PowerToys (Microsoft.PowerToys)" ToolTip="Microsoft.PowerToys" IsChecked="True" Tag="Microsoft.PowerToys"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Multimedia" Margin="0,0,8,0" Padding="8">
@@ -3030,11 +3031,12 @@ function Get-TabWinGetXaml {
                                     <CheckBox Name="chkApp8" Content="Spotify (Spotify.Spotify)" IsChecked="True" Tag="Spotify.Spotify"/>
                                 </StackPanel>
                             </GroupBox>
-                            <GroupBox Header="Druk 3D i Diagnostyka Dyskow" Margin="0,0,8,0" Padding="8">
+                            <GroupBox Header="Druk 3D, Diagnostyka i Dev" Margin="0,0,8,0" Padding="8">
                                 <StackPanel>
                                     <CheckBox Name="chkApp2" Content="Bambu Studio" ToolTip="Bambulab.Bambustudio" IsChecked="True" Tag="Bambulab.Bambustudio"/>
                                     <CheckBox Name="chkAppCdi" Content="CrystalDiskInfo" ToolTip="CrystalDewWorld.CrystalDiskInfo" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskInfo"/>
                                     <CheckBox Name="chkAppCdm" Content="CrystalDiskMark" ToolTip="CrystalDewWorld.CrystalDiskMark" IsChecked="True" Tag="CrystalDewWorld.CrystalDiskMark"/>
+                                    <CheckBox Name="chkAppWireshark" Content="Wireshark" ToolTip="WiresharkFoundation.Wireshark" IsChecked="True" Tag="WiresharkFoundation.Wireshark"/>
                                     <CheckBox Name="chkAppVsCode" Content="Visual Studio Code" ToolTip="Microsoft.VisualStudioCode" IsChecked="True" Tag="Microsoft.VisualStudioCode"/>
                                 </StackPanel>
                             </GroupBox>
